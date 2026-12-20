@@ -9,15 +9,15 @@ Two variants are measured on every run:
     retrieval   search_chunks(top_k=K)              -- what the vector store finds
     reranked    search_chunks(top_k=N) -> rerank(K) -- what the app actually shows
 
-The delta between them is what the cross-encoder buys. The old FAISS harness in
-reference/ had no reranker and could not measure this.
+The delta between them is what the cross-encoder buys. The old FAISS harness
+had no reranker and could not measure this.
 
 Relevance is keyword presence, not human grading -- cheap enough to run on every
 change, which is the whole point. A chunk counts as relevant when at least
 MATCH_THRESHOLD of the question's keyword roots appear in its text.
 
 The metric definitions, the 0.67 threshold, and the 5-character root truncation
-are carried over from reference/evaluate_faiss.py (rag_assistant, archived
+are carried over from evaluate_faiss.py (rag_assistant, archived
 2026-08-23). Nothing else from that file transfers -- see eval/README.md.
 
 Every result file records the config that produced it. Runs are only comparable
@@ -35,10 +35,12 @@ Usage:
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import os
 import sys
 from datetime import datetime, timezone
+from importlib.metadata import version
 from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
@@ -137,9 +139,12 @@ def retrieve_variants(
     return out
 
 
-# ---------------------------------------------------------------------------
 # Provenance -- a result file nobody can misread later
-# ---------------------------------------------------------------------------
+def file_hash(path: str) -> str | None:
+    p = Path(path)
+    if not p.is_file():
+        return None
+    return hashlib.sha256(p.read_bytes()).hexdigest()[:12]
 
 def collect_config(args) -> dict:
     """Snapshot everything that would invalidate a comparison."""
@@ -161,6 +166,14 @@ def collect_config(args) -> dict:
         "match_threshold": MATCH_THRESHOLD,
         "min_root_len": MIN_ROOT_LEN,
     }
+    from services.embedder import _load_model
+    model = _load_model()
+    cfg['device'] = model.device.type
+    cfg['dtype'] = str(next(model.parameters()).dtype)
+    cfg['versions'] = { 
+        name: version(name)
+        for name in ("torch", "sentence-transformers","qdrant-client")
+    }
 
     try:
         from services.vector_store import COLLECTION_NAME, _get_client
@@ -175,7 +188,7 @@ def collect_config(args) -> dict:
         from models import Book
         with Session(engine) as session:
             cfg["corpus"] = [
-                {"id": b.id, "title": b.title, "status": b.status.value}
+                {"id": b.id, "title": b.title, "status": b.status.value, "sha256": file_hash(b.file_path)}
                 for b in session.exec(select(Book).order_by(Book.id)).all()
             ]
     except Exception as exc:  # noqa: BLE001
@@ -188,6 +201,7 @@ def collect_config(args) -> dict:
 BLOCKING_KEYS = (
     "embedding_model", "chunk_size", "chunk_overlap",
     "top_k", "book_id_filter", "match_threshold", "min_root_len",
+    "device", "reranker_model", "retrieve_k",
 )
 
 
@@ -208,18 +222,24 @@ def compare(current: dict, prior_path: Path) -> None:
         if prior["config"].get(k) != current["config"].get(k)
     ]
 
-    prior_books = {b["id"] for b in prior["config"].get("corpus", [])}
-    current_books = {b["id"] for b in current["config"].get("corpus", [])}
+    prior_books = {(b["id"], b.get("sha256")) for b in prior["config"].get("corpus", [])}
+    current_books = {(b["id"], b.get("sha256")) for b in current["config"].get("corpus", [])}
     corpus_changed = prior_books != current_books
+
+    prior_questions = [(q["question"], q["keywords"]) for q in prior["questions"]]
+    current_questions = [(q["question"], q["keywords"]) for q in current["questions"]]
+    questions_changed = prior_questions != current_questions
 
     print(f"\n-- vs {prior_path.name} ({prior.get('run_at', 'unknown date')}) " + "-" * 12)
 
-    if drift or corpus_changed:
+    if drift or corpus_changed or questions_changed:
         print("\n  ! CONFIG DRIFT -- these runs measure different systems.")
         for key, was, now in drift:
             print(f"    {key}: {was} -> {now}")
         if corpus_changed:
             print(f"    corpus: books {sorted(prior_books)} -> {sorted(current_books)}")
+        if questions_changed:
+            print("    questions: the question set changed")
         print("    The deltas below are not attributable to any single change.\n")
 
     print(f"  {'metric':<8}{'prior':<10}{'current':<10}{'delta':<10}")
@@ -238,10 +258,7 @@ def compare(current: dict, prior_path: Path) -> None:
             print(f"  {m:<8}{was:<10.3f}{now:<10.3f}{sign}{delta:.3f}")
 
 
-# ---------------------------------------------------------------------------
-# Run
-# ---------------------------------------------------------------------------
-
+# RUN
 def evaluate(questions: list[dict], args) -> dict:
     variants = list(VARIANTS) if args.rerank else ["retrieval"]
     totals = {v: {m: [] for m in METRICS} for v in variants}

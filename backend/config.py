@@ -24,7 +24,7 @@ class Settings(BaseSettings):
     QDRANT_API_KEY: str
 
     # Embeddings
-    EMBEDDING_MODEL: str = "snowflake/snowflake-arctic-embed-l"
+    EMBEDDING_MODEL: str = "Snowflake/snowflake-arctic-embed-l"
 
     # Chunking — counted in TOKENS via the embedding model's tokenizer.
     # Must stay at or below the model's max_seq_length minus 2 special tokens

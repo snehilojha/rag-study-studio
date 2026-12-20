@@ -18,7 +18,6 @@ They are tracked here.
 | `EXPERIMENTS.md` | Prior experiment log — chunk size and overlap sweeps | Historical |
 | `results/rag_assistant_baseline.json` | Baseline metrics from the FAISS stack | Historical |
 | `results/overlap_comparison.json` | Raw overlap sweep output | Historical |
-| `reference/` | The original FAISS implementation | **Does not run against this repo** |
 
 ## Important: the historical numbers do not describe this system
 
@@ -77,7 +76,8 @@ outright.
 
 ## What was actually reused
 
-Roughly 60 of the 229 lines in `reference/evaluate_faiss.py`:
+Roughly 60 of the 229 lines in the original FAISS script (`evaluate_faiss.py`,
+removed 2026-12-20; still in git at commit `e52cc35`, under `eval/reference/`):
 
 - the metric definitions — P@1/3/5 and MRR by first relevant chunk
 - `MATCH_THRESHOLD = 0.67` and `MIN_ROOT_LEN = 5`, and the reasoning behind
@@ -95,15 +95,3 @@ nothing. `--compare` is its replacement, and it fails loudly where the original
 failed silently.
 
 The real asset here was never the code — it was `questions.json`.
-
-## Reference files
-
-`reference/` stays for two things beyond the metric logic:
-
-- `ingest_faiss.py` builds a global token stream with a parallel token-to-page
-  map, so every chunk records the page it actually started on. That is the fix
-  for the fabricated page numbers in `services/chunker.py`.
-- `retriever_faiss.py` documents the asymmetric query-prefix requirement this
-  project does not currently apply.
-
-Neither runs against this repo.

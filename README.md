@@ -29,7 +29,7 @@ question set.
 | API | FastAPI + Uvicorn |
 | Persistence | SQLite via SQLModel |
 | Vector store | Qdrant (server mode, RRF fusion configured) |
-| Embeddings | `snowflake/snowflake-arctic-embed-l` (sentence-transformers) |
+| Embeddings | `Snowflake/snowflake-arctic-embed-l` (sentence-transformers) |
 | Reranker | `cross-encoder/ms-marco-MiniLM-L-6-v2` |
 | Generation | Pluggable: Anthropic, OpenAI, OpenRouter, Ollama |
 | PDF extraction | PyMuPDF + pdfplumber |
@@ -121,9 +121,9 @@ relevance that gives no recall denominator. It is here so the pivot has a
 before-picture. Ongoing metrics will not live in this file; see
 [ROADMAP.md](ROADMAP.md#where-the-numbers-live) for where they go instead.
 
-`eval/EXPERIMENTS.md` and `eval/reference/` are inherited from the archived
-`rag_assistant` project and measured a different stack (`all-mpnet-base-v2`,
-FAISS, no reranker). Treat them as a record of *method*, not of results.
+`eval/EXPERIMENTS.md` is inherited from the archived `rag_assistant` project and
+measured a different stack (`all-mpnet-base-v2`, FAISS, no reranker). Treat it as
+a record of *method*, not of results.
 
 ---
 
@@ -158,6 +158,9 @@ typed `-> str`, so cost can never be recorded without changing the contract.
 
 ```bash
 # backend
+# Install torch first. For an NVIDIA GPU (RTX 50 series needs CUDA 12.8+):
+pip install torch==2.12.0 --index-url https://download.pytorch.org/whl/cu130
+# No GPU: skip the line above; requirements.txt pulls in the CPU build.
 pip install -r backend/requirements.txt
 uvicorn main:app --reload --app-dir backend
 
@@ -188,7 +191,6 @@ eval/
   evaluate.py    the retrieval harness
   questions.json 20 hand-annotated questions
   results/       committed run records
-  reference/     archived FAISS implementation (does not run here)
 frontend/src/    React app
 ```
 

@@ -17,6 +17,15 @@ logger = logging.getLogger(__name__)
 
 COLLECTION_NAME = "book_chunks"
 
+_CHUNK_ID_NAMESPACE = uuid.uuid5(uuid.NAMESPACE_URL, "rag_powered_study_tool/book_chunks")
+
+
+def chunk_point_id(book_id: int, chapter_id: int, chunk_index: int,
+                   chunk_size: int, chunk_overlap: int) -> str:
+    """Same chunk, same chunking settings -> same ID, every run."""
+    name = f"{book_id}:{chapter_id}:{chunk_index}:{chunk_size}:{chunk_overlap}"
+    return str(uuid.uuid5(_CHUNK_ID_NAMESPACE, name))
+
 
 
 # Client singleton
@@ -80,6 +89,8 @@ def upsert_chunks(
     page_numbers: List[int],
     chunk_indices: List[int],
     chunk_type: str = "chapter",
+    chunk_size: Optional[int] = None,
+    chunk_overlap: Optional[int] = None,
 ) -> None:
     """
     Upsert a batch of chunks into Qdrant.
@@ -87,7 +98,11 @@ def upsert_chunks(
     Each point stores:
       - dense vector (from embedder)
       - sparse vector (BM25 — Qdrant computes from text via IDF modifier)
-      - payload: text, book_id, chapter_id, page_number, chunk_index, chunk_type
+      - payload: text, book_id, chapter_id, page_number, chunk_index, chunk_type,
+        chunk_size, chunk_overlap
+
+    Point ids are deterministic (see chunk_point_id), so re-upserting the same
+    chunks overwrites them rather than adding duplicates.
 
     Args:
         book_id: DB id of the book.
@@ -97,9 +112,14 @@ def upsert_chunks(
         page_numbers: Approximate page per chunk.
         chunk_indices: Position of each chunk within its chapter.
         chunk_type: "chapter" (Phase 1) or "topic" (Phase 2).
+        chunk_size: Tokens per chunk these were cut with. Defaults to settings.CHUNK_SIZE.
+        chunk_overlap: Token overlap they were cut with. Defaults to settings.CHUNK_OVERLAP.
     """
     if not texts:
         return
+
+    size = chunk_size if chunk_size is not None else settings.CHUNK_SIZE
+    overlap = chunk_overlap if chunk_overlap is not None else settings.CHUNK_OVERLAP
 
     client = _get_client()
 
@@ -107,7 +127,7 @@ def upsert_chunks(
     for text, vector, page, idx in zip(texts, vectors, page_numbers, chunk_indices):
         points.append(
             qdrant_models.PointStruct(
-                id=str(uuid.uuid4()),
+                id=chunk_point_id(book_id, chapter_id, idx, size, overlap),
                 vector={
                     "": vector,          # default dense vector (unnamed = primary)
                     "bm25": qdrant_models.SparseVector(indices=[], values=[]),         # Qdrant fills sparse from payload text via IDF modifier
@@ -119,6 +139,8 @@ def upsert_chunks(
                     "page_number": page,
                     "chunk_index": idx,
                     "chunk_type": chunk_type,
+                    "chunk_size": size,
+                    "chunk_overlap": overlap,
                 },
             )
         )
