@@ -354,6 +354,9 @@ def main() -> int:
                         help="Per-question hits, with keyword roots on a total miss")
     args = parser.parse_args()
 
+    # Book text has characters Windows can't write to a file or pipe by default.
+    sys.stdout.reconfigure(encoding="utf-8")
+
     # Resolve user paths before the chdir below.
     questions_path = Path(args.questions).resolve()
     output_path = Path(args.output).resolve() if args.output else None
