@@ -2,16 +2,9 @@
 
 A retrieval-augmented QA system with a measurement harness attached to it.
 
-> **Status: mid-pivot.** The code in this repo is a working PDF study tool. The
-> plan it is being rebuilt against, a QA system over live regulatory and
-> scientific corpora whose reliability is measured and published, is in
-> [ROADMAP.md](ROADMAP.md). Scope changed 2026-08-29; **no code has been
-> rewritten yet.** Everything under *What exists today* runs. Everything under
-> *Planned updates* does not.
->
-> **This README is an interim version.** It documents the pre-pivot system so
-> the rebuild has a before-picture. It gets rewritten as roadmap item 2.5, once
-> the new system exists and there are real numbers behind it.
+> **Status:** a working PDF question-answering app. Its known defects are being
+> fixed one at a time, each checked against a saved baseline. A full evaluation
+> harness comes next. The plan is in [ROADMAP.md](ROADMAP.md).
 
 ---
 
@@ -72,7 +65,7 @@ Frontend pages: Home (library + upload), BookMap (concept graph), Study
 
 ## The evaluation harness
 
-`eval/evaluate.py` is the part of this repo the rebuild is organised around. It
+`eval/evaluate.py` is the part of this repo the roadmap is organised around. It
 scores retrieval only (never generation, never an LLM call), so it runs even
 when the generation path is broken.
 
@@ -93,33 +86,32 @@ corpus itself. `--compare` checks that config against the current run and warns
 loudly when they differ; pointed at a file predating the harness, it refuses
 outright.
 
-That refusal is the design idea the whole rebuild extends: **a delta measured
+That refusal is the idea the rest of the plan builds on: **a delta measured
 across two different systems is not attributable to anything.**
 
 ```bash
 python eval/evaluate.py --questions eval/questions.json --debug
 python eval/evaluate.py --output eval/results/baseline.json
-python eval/evaluate.py --compare eval/results/baseline-2026-08-24.json
+python eval/evaluate.py --compare eval/results/baseline-2026-12-20.json
 ```
 
 Requires Qdrant reachable at `QDRANT_URL` and at least one book with
 `status=ready`.
 
-### Frozen baseline
+### Current baseline
 
-One run is committed: `eval/results/baseline-2026-08-24.json`, measured
-2026-08-28 against 305 chunks of *Data Science from Scratch*, 20 questions.
+`eval/results/baseline-2026-12-20.json`: 20 questions against 305 chunks of
+*Data Science from Scratch*. Search fixes are compared with this run.
 
 | Variant | hit@1 | hit@3 | hit@5 | MRR |
 |---|---|---|---|---|
 | retrieval | 0.70 | 0.75 | 0.85 | 0.747 |
 | reranked | 0.80 | 0.85 | 0.90 | 0.838 |
 
-This is a **provenance record, not a scoreboard.** It describes a stack that is
-being dismantled, on a corpus that is being replaced, using keyword-presence
-relevance that gives no recall denominator. It is here so the pivot has a
-before-picture. Ongoing metrics will not live in this file; see
-[ROADMAP.md](ROADMAP.md#where-the-numbers-live) for where they go instead.
+A chunk counts as relevant when enough of the question's keywords appear in it,
+so these numbers are useful for comparing runs, not as a measure of answer
+quality. With 20 questions, one question moves a hit rate by 0.05. The earlier
+`baseline-2026-08-24.json` has the same scores but records fewer settings.
 
 `eval/EXPERIMENTS.md` is inherited from the archived `rag_assistant` project and
 measured a different stack (`all-mpnet-base-v2`, FAISS, no reranker). Treat it as
@@ -129,8 +121,7 @@ a record of *method*, not of results.
 
 ## Known defects
 
-Carried deliberately, documented rather than quietly fixed, because each one
-gets more expensive on the corpus this repo is moving to.
+These are being fixed in stage 1 of the [roadmap](ROADMAP.md).
 
 **1. The sparse leg is inert.** `vector_store.py` configures a `bm25` sparse
 vector with `Modifier.IDF`, then passes `SparseVector(indices=[], values=[])` on
@@ -140,9 +131,9 @@ committed baseline is dense + reranker despite the docstrings claiming hybrid.
 
 **2. Reranked chunks are keyed by their text.** `qa_service.py` and
 `evaluate.py` both map reranked strings back to payloads via
-`{chunk["text"]: chunk}`. On a book that is a shrug; on documents that share
-verbatim boilerplate it is a collision waiting to happen. Chunk ids need to be
-carried through the reranker.
+`{chunk["text"]: chunk}`. Two chunks with identical text collide, so
+the wrong page can be attached. Chunk ids need to be carried through the
+reranker.
 
 **3. No asymmetric query prefix.** `embed_query()` is a bare wrapper around
 `embed_texts()`. `snowflake-arctic-embed-l` expects a query-side prefix, its
@@ -196,83 +187,13 @@ frontend/src/    React app
 
 ---
 
-## Planned updates
+## What's next
 
-Full detail, with rationale for every decision, in [ROADMAP.md](ROADMAP.md).
-The short version: the book comes out, a live corpus goes in, and the
-measurement harness becomes the product rather than a side script.
+1. **Fix what's already here** (in progress): search, citations and caching, with
+   an evaluation run after each search fix.
+2. **Build the evaluation harness**: a larger question set with marked passages,
+   answer scoring checked against human labels, cost and speed, automated runs.
+3. **Parallel ingestion**, if ingestion turns out to be slow enough to need it.
 
-### What changes and why
-
-The corpus moves to the **Federal Register** (EPA and FDA notices, rules,
-proposed rules) and later **arXiv**. The reason is *supersession*: a rule is
-amended by a later rule, a preprint reaches v3, and the outdated version stays
-in the corpus looking equally authoritative. Fine-tuning cannot track that; long
-context cannot fix it. It is the case where retrieval is structurally necessary
-rather than merely convenient.
-
-The invariant everything hangs from: **a corpus snapshot is immutable and
-content-addressed.** "Live" means new snapshots are cut, never that an existing
-one is mutated, because otherwise every metric delta becomes un-attributable.
-
-### Phase 0, thin slice
-
-One source, one hardcoded snapshot, end-to-end, to find out early whether the
-retrieval problems are as interesting as the roadmap claims.
-
-| # | Item |
-|---|---|
-| 0.1 | Federal Register fetcher, roughly 1-2k docs, one snapshot on disk |
-| 0.2 | Strip the book: study-specific routes, services, tables, and frontend (**destructive**) |
-| 0.3 | Generalize the index: `doc_id`, `snapshot_id`, chunk ids carried through the reranker |
-| 0.4 | ~20 eval queries with `(doc_id, char_span)` gold labels, incl. unanswerables; **two-annotator agreement pass on the taxonomy before it is frozen** |
-| 0.5 | Fix the sparse leg and the query prefix; run the dense / sparse / hybrid sweep |
-| 0.6 | recall@k and nDCG in `evaluate.py`, broken down per query form |
-| 0.7 | Minimal UI: query, cited answer, retrieved spans |
-
-**Done when** you can ask the Federal Register a question, see what it
-retrieved, and point at a number saying whether hybrid beat dense.
-
-### Phase 1, the instrument
-
-| # | Item |
-|---|---|
-| 1.1 | `LLMResult` contract across all four providers, pricing table, per-stage timing |
-| 1.2 | Generation run + LLM judge, scored into a result file separate from retrieval |
-| 1.3 | Eval set to ~60 items, with a changelog and an authoring flow |
-| 1.4 | Human calibration: label store, Cohen's κ per rubric dimension, gating |
-| 1.4b | Query-form classifier: kNN over the query embedding vs LLM few-shot, held-out split, confusion matrix, macro-F1 |
-| 1.5 | Reliability panel in the UI, keyed by predicted query form, κ shown beside every number |
-| 1.6 | CI tiers 1 (frozen fixtures, every PR, no network) and 2 (nightly, full) |
-| 1.7 | Per-run static HTML report |
-| 1.8 | Run-history dashboard, regenerated by CI |
-
-Two commitments that shape this phase:
-
-- **Retrieval metrics stay separate from generation metrics.** A good answer
-  from bad retrieval and a bad answer from good retrieval are different
-  failures and are never averaged together.
-- **A judge score is never shown without its agreement with a human beside
-  it.** Below roughly 0.6 κ, the surface says the judge is untrustworthy on
-  that dimension rather than quietly printing the number.
-
-### Phase 2, generalize
-
-| # | Item |
-|---|---|
-| 2.1 | `SourcePlugin` interface, extracted from the Federal Register implementation |
-| 2.2 | arXiv source |
-| 2.3 | Content-addressed snapshot store with manifests |
-| 2.4 | **Corpus drift report**: same code, two snapshots, what moved |
-| 2.5 | Rewrite this README, once there are real numbers behind it |
-
-The drift report is the most novel output planned here: it measures the thing
-production RAG systems actually die of.
-
-### Explicitly out of scope
-
-RBI and SEBI sources (no public API, so brittle scrapers) until Phase 2 lands;
-fine-tuning, agentic retrieval, and query planning; real-time or streaming
-ingestion; live production telemetry, deferred until there is real traffic to
-monitor; and any product surface beyond the QA page and the run-history
-dashboard.
+A live corpus (Federal Register, then arXiv) is deferred until after that.
+Details and reasons are in [ROADMAP.md](ROADMAP.md).

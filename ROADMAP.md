@@ -1,420 +1,178 @@
 # Roadmap
 
-> Scope changed: 2026-08-29. End product decided: 2026-09-01.
-> `ROADMAP.study-tool.md` is the superseded plan, kept only until its deletions
-> are executed.
+> Updated 2026-12-20. This replaces the two earlier plans. Both are still in git:
+> `git show 43574a8:ROADMAP.md` (the Federal Register plan) and
+> `git show 43574a8:ROADMAP.study-tool.md` (the original study tool).
 
 ## What this project is
 
-**A question-answering system over live regulatory and scientific corpora whose
-distinguishing claim is that its reliability is measured and published.**
+A question-answering system over documents, where **how reliable the answers are
+is measured, not assumed**.
 
-Anyone can point an embedding model at the Federal Register. What almost nobody
-ships is the second half: a number, next to the answer, saying how much to trust
-it — derived from a versioned eval set, a judge calibrated against human labels,
-and a regression suite that fails the build when retrieval degrades.
+Today it answers questions about one PDF book, *Data Science from Scratch*, and
+cites page numbers. The work ahead is mostly on the measuring side: how often the
+search finds the right passage, how often the answer is right, and whether a
+change to the code made either of them better or worse.
 
-So the project has two halves, and they are not equally weighted:
+## The order of work
 
-| Half | What it is | Effort |
+| Stage | What | Status |
 |---|---|---|
-| **The tool** | Ask a question against a pinned corpus snapshot, get a cited answer with its retrieved spans | Small — mostly already built |
-| **The instrument** | Versioned eval set, retrieval metrics held separate from generation metrics, human-calibrated LLM judge, CI regression tests, per-query cost and latency by stage | Large — this is the actual work |
+| 1 | Fix what's already here | **In progress** |
+| 2 | Build the full evaluation harness | Next |
+| 3 | Parallel ingestion | After that, if it turns out to be needed |
+| Later | A live corpus: Federal Register, then arXiv | Deferred, not cancelled |
 
-The instrument is why the tool is worth anything. The tool is why the instrument
-is legible to anyone who is not already an eval engineer.
+The corpus stays the book through stages 1 to 3. It is an easier test than
+regulatory text: one document, nothing in it goes out of date, and the language
+model has probably seen it before. It is good enough to build and check the
+harness on, and it avoids changing the corpus and the code at the same time.
 
-### The user-visible surface
+---
 
-One page. A query box; the cited answer; the retrieved spans it was grounded in;
-and, beside the answer, the measured reliability for that **query form** on the
-current snapshot — groundedness, citation correctness, refusal correctness, each
-carrying the judge's agreement score with a human.
+## Stage 1: fix what's already here
 
-An answer that arrives with "on lookup queries this system cites correctly 88% of
-the time, judge-human κ 0.66" is a different product from one that just arrives.
+### Done
+
+- The embedding model and the reranker run on the GPU
+- The same chunk gets the same ID on every ingest, so ingesting again overwrites
+  chunks instead of duplicating them
+- Result files record everything that affects a score, and `--compare` warns when
+  any of it differs
+- Metrics are named for what they measure (hit@k, not P@k)
+- The server logs what each question searched for, found and kept
+- Both scores in an evaluation come from the same search
+- A fresh baseline: `eval/results/baseline-2026-12-20.json`
+
+### Search fixes
+
+One at a time, with an evaluation run after each, compared with that baseline.
+
+1. **Carry chunk IDs through the reranker.** It returns only text today, so two
+   chunks with the same text can't be told apart.
+2. **Add the query prefix** the embedding model expects, on every search path.
+3. **Make keyword search work.** It is configured, but it is sent empty vectors,
+   so search is by meaning only. Then compare meaning, keyword and both.
+4. **Stop indexing the contents and index pages.** They are 5% of the chunks but
+   48% of the search results across the evaluation questions, and they explain
+   nothing.
+
+### Answer fixes
+
+5. **Build citations from the retrieved chunks.** The language model writes the
+   page numbers itself today, so it can get them wrong.
+6. **Make cached content belong to one book**, so a new book can't be served a
+   deleted book's content.
+7. **Measure the query rewrite.** The app rewrites each question before searching,
+   and the evaluation doesn't.
+
+### Smaller fixes
+
+Token usage, configuration, provider settings and the first automated tests.
+
+**Done when** the fixes are in, and every one that touches search has a
+before-and-after run.
+
+---
+
+## Stage 2: the evaluation harness
+
+`eval/evaluate.py` scores search only, on 20 questions, by checking whether
+keywords appear in the chunk. This stage builds the rest.
+
+| # | Item |
+|---|---|
+| 2.1 | A larger question set (about 60) that marks the exact passages that answer each question, and includes questions the book can't answer |
+| 2.2 | recall@k and nDCG, which need those marked passages |
+| 2.3 | Tokens, cost and time recorded for each step of a question |
+| 2.4 | Answers scored by a second language model acting as judge, saved separately from the search scores |
+| 2.5 | The judge checked against human labels |
+| 2.6 | Automated runs: a small one on every pull request, with no network or API keys, and a full one on a schedule |
+| 2.7 | A report for each run, and a page showing scores across runs |
+
+**Done when** a code change can be judged by its effect on search, answers, cost
+and speed, each with a number behind it.
+
+### Rules for this stage
+
+- **Search scores and answer scores are never averaged together.** A good answer
+  from a bad search and a bad answer from a good search are different failures.
+- **Correct passages are marked by their position in the document, never by chunk
+  ID.** Chunk IDs change with the chunk size, and comparing chunk sizes is one of
+  the things the harness is for.
+- **The judge is never the model that wrote the answer.** Both are recorded in
+  every result file.
+- **The judge gives separate scores**: is it supported by the passages, is it
+  correct, are the citations right, and did it refuse when it should have. One
+  overall "quality" score can't be checked.
+- **A judge score is always shown with how often the judge agrees with a human**
+  (Cohen's kappa, from 75 to 100 hand-labelled answers). Below about 0.6, the
+  report says the judge can't be trusted on that score.
+- **Changing the judge or its instructions means checking it against humans again.**
+- **Speed is reported as p50, p95 and p99**, not as an average.
+
+---
+
+## Stage 3: parallel ingestion
+
+Split a book into parts, chunk and embed the parts at the same time, and write
+them all to the same collection.
+
+This comes last because it makes ingestion faster, not answers better. The first
+step is to time each part of ingestion. If it isn't slow enough to matter, this
+stage gets dropped.
+
+Chunk IDs already depend only on the book, the chapter, the position and the chunk
+settings, so parts can be written in any order without creating duplicates.
+
+**Done when** a parallel run stores exactly the same chunks as a normal one, gets
+the same evaluation scores, and is measurably faster.
+
+---
+
+## Later: a live corpus
+
+The longer-term goal is documents that change: the **Federal Register** (EPA and
+FDA rules and notices) first, then **arXiv**.
+
+They make a harder and more useful test than a book. Rules get amended and papers
+get revised, but the old version stays in the collection looking just as
+convincing. A good system has to find the current one.
+
+One rule is already settled: **a snapshot of the documents never changes once it
+is made.** New documents mean a new snapshot. Otherwise there is no way to tell
+whether a score moved because of the code or because of the documents. That also
+makes a new kind of report possible: the same code on two snapshots, showing what
+moved.
+
+The full plan for this, including sources, snapshot design and phases, is in git:
+`git show 43574a8:ROADMAP.md`.
 
 ---
 
 ## Where the numbers live
 
-Metrics belong in three distinct places answering three distinct questions. They
-are not one feature.
+Run records in `eval/results/` are the source of truth. Reports and dashboards are
+only views of them, and follow the same rules as `--compare`:
 
-| Surface | Question | Status |
-|---|---|---|
-| **Per-answer reliability** | "How much do I trust *this* answer?" | The QA page, above |
-| **Run-history dashboard** | "Is retrieval getting better or worse across my changes?" | Phase 1 |
-| **Live query telemetry** | "What is the system doing right now?" | Deferred — needs real traffic to be anything but a dashboard of zeros |
+- Runs on different documents never share a trend line
+- Settings that changed between two runs are marked on the chart
+- A judge score below the trust threshold is greyed out, with its agreement shown
 
-A metrics table pasted into the README is the failure mode being avoided: a
-number with no history of attempts behind it, stale the moment it is written.
-
-### The dashboard inherits the comparability rules
-
-Run records are the source of truth; the dashboard is only a view over them. It
-is therefore bound by the same refusals as `evaluate.py:compare`:
-
-- **Runs on different snapshots never share a trend line.** They render as
-  separate series with a visible break, each labeled with its `snapshot_id`.
-- **A metric whose judge-human kappa is below threshold renders greyed, with the
-  kappa shown** — not hidden, and not plotted as though it were trustworthy.
-- **Config drift between adjacent runs is annotated on the axis**
-  ("chunk_size 500→384 here"), so a step change is attributable rather than
-  mysterious.
-
-Those three rules are the difference between a dashboard that measures something
-and one that decorates.
-
-### Why not MLflow
-
-It half fits — run → params + metrics + artifacts maps cleanly onto snapshot +
-config + metrics, and the comparison UI and sweep plots come free. It is rejected
-because it will happily plot one metric across runs that used different corpus
-snapshots as a single trend line, which is precisely the error this project
-exists to refuse. Secondarily, per-query-form breakdowns and kappa-gated metrics
-are nested, and MLflow's flat metric namespace fights that.
-
-If the dashboard is ever not worth building, MLflow is the fallback — wired as a
-*secondary* sink alongside the JSON run records, never in place of them.
-
-### Static, regenerated by CI
-
-Not a server. Run records are immutable and append-only, which is the ideal case
-for a generated static site: it commits to the repo, needs no running process,
-regenerates from CI tier 2's nightly run, and publishes as-is. "Live" in the only
-sense that matters — it updates when there is new data. If interactive filtering
-over hundreds of runs is ever needed, the JSON is already there.
+The reports will be static pages generated from the run records, not a server.
+MLflow was considered and rejected, because it would plot runs on different
+documents as one trend.
 
 ---
 
-## The invariant everything else hangs from
+## Not decided yet
 
-**A corpus snapshot is immutable and content-addressed. "Live" means new
-snapshots are cut, never that an existing one is mutated.**
+- **The study features** (lessons, practice, concept map). They stay for now.
+- **Reliability shown next to each answer**, based on the kind of question asked.
+  It could come at the end of stage 2 or wait for the live corpus.
+- **Running Qdrant without Docker.** It was planned earlier and isn't scheduled.
 
-A continuously-updating index makes every metric delta un-attributable: a drop in
-recall could be a chunker regression or it could be Thursday's filings. The
-existing harness already refuses to compare across corpus drift
-(`evaluate.py:compare`); this generalises that refusal into the storage layer.
+## Out of scope for now
 
-Consequences, all load-bearing:
-
-- Every result file and every served answer records `snapshot_id`.
-- CI regression tests pin one snapshot forever. Code is the only variable.
-- Cutting a new snapshot produces its own artifact: a **corpus drift report** —
-  same code, two snapshots, what moved. That measures the thing production RAG
-  systems actually die of, and it is the most novel output here.
-
-### Why this corpus and not a textbook
-
-Retrieval is structurally necessary here in a way it was not for the study tool,
-and the reason is **supersession**. A circular is amended by a later circular; a
-proposed rule becomes a final rule; a preprint reaches v3. The correct answer
-changes over time, and the outdated answer stays in the corpus looking equally
-authoritative. Fine-tuning cannot track that. Long context cannot fix it — the
-wrong answer is right there in the window, well-formed and confident. Only
-retrieval with temporal filtering and provenance handles it.
-
-Everything else follows: high lexical specificity (docket ids, section
-references) gives hybrid search real headroom over dense; cross-references make
-multi-hop a genuine problem; and "not in this corpus" is a correct answer that
-must be measurable.
-
----
-
-## Locked decisions
-
-| Decision | Rationale |
-|---|---|
-| **Sources: Federal Register first, arXiv second** | Both have documented public APIs, stable ids, real publication dates. Federal Register covers EPA and FDA notices, rules, and proposed rules. RBI and SEBI have no public API — brittle HTML scrapers — and arrive later as source plugins. |
-| **Source plugin interface, but not before source #2** | Designing the seam against one implementation is guesswork. It lands when arXiv does. |
-| **Gold labels are `(doc_id, char_span)` — never chunk ids** | Chunk ids invalidate on every chunk-size change, and sweeping chunk configs is what this harness exists to do. Spans resolve to chunks at scoring time. |
-| **Minimal new web UI; the study-tool app is deleted** | Keep the Vite/TS/Tailwind scaffold and `components/ui.tsx`. Delete every study-specific page, component, and store. The new surface is one page, not a salvage job. |
-| **SQLite / SQLModel — keep** | Now holds documents, snapshots, eval items, human labels, and run records. Still a file. |
-| **Qdrant — keep, move to embedded mode** | Payload filtering and filter-based deletion are load-bearing for snapshot isolation. Drop `docker-compose.yml`. |
-| **Generator and judge are separately pinned models** | `config.LLM_MODEL` becomes `GENERATOR_MODEL` and `JUDGE_MODEL`, both recorded in every result file. Judging with the model under test is not a measurement. |
-
----
-
-## Repo transformation
-
-### Survives, near-unchanged
-
-`eval/evaluate.py` (metric definitions, config provenance, drift-refusing
-`--compare` — the spine), `services/chunker.py` (token-accurate, already
-corpus-agnostic: it takes `(page_no, text)` pairs), `services/embedder.py`,
-`services/reranker.py`, `llm_providers/`, `frontend/` build scaffold and
-`components/ui.tsx`.
-
-### Rewritten
-
-| Path | Change |
-|---|---|
-| `services/qa_service.py` | Becomes the measured pipeline: instrumented per stage, returns usage, timings, and grounding spans alongside the answer. |
-| `routers/qa.py` | The product endpoint. Gains snapshot pinning and the reliability payload. |
-| `services/vector_store.py` | `book_id` → `doc_id`; add `snapshot_id` to payload and every filter. Fix the dead sparse leg. |
-| `models.py` | Drop `Book`, `Chapter`, `Topic`, `QuizQuestion`, `QuizAttempt`, `ConceptEdge`. Add `Document`, `Snapshot`, `EvalItem`, `HumanLabel`, `Run`. |
-| `services/ingest_service.py` | Loses TOC structure extraction; gains snapshot binding. |
-| `config.py` | Split model config, add snapshot paths, drop upload dirs. |
-
-### Deleted
-
-`services/pdf_extractor.py`, `services/rag_service.py`, `routers/study.py`,
-`routers/topics.py`, `routers/chapters.py`, `routers/connections.py`,
-`routers/books.py` (upload path — documents now arrive from snapshots),
-`prompts/theory.py`, `prompts/practical.py`, `prompts/connections.py`,
-`docker-compose.yml`, all study-specific frontend code,
-`book_learning_studio_decisions.md`, `context_phase1_last.md`,
-`implementation_plan.md`.
-
----
-
-## Two inherited defects that get worse on this corpus
-
-**1. The sparse leg is dead, and lexical matching matters far more here.**
-`vector_store.py` passes `SparseVector(indices=[], values=[])` on both upsert and
-query. `Modifier.IDF` weights sparse vectors you supply; it does not tokenize
-payload text for you. Fusion is dense-only, and the committed baseline of
-MRR 0.838 is dense + reranker despite the docstrings claiming hybrid.
-
-On a textbook that was a shrug. On regulatory text it is the highest-value
-retrieval fix available: docket numbers, section references, and exact statutory
-phrasing are precisely what dense embeddings blur and BM25 nails. Implement with
-`fastembed`'s `SparseTextEmbedding`. The dense/sparse/hybrid comparison is the
-first real result this project produces.
-
-**2. Text-keyed payload lookup will collide.**
-`qa_service.py` and `evaluate.py` both map reranked strings back to payloads via
-`{chunk["text"]: chunk}`. Regulatory documents share long verbatim boilerplate —
-preambles, definitions, footers. Identical chunk texts across different documents
-are expected, not hypothetical. Carry chunk ids through the reranker.
-
----
-
-## Eval set v1 schema
-
-```
-{
-  "schema_version": 1,
-  "snapshot_id": "fr-2026-09-01",
-  "items": [
-    {
-      "id": "q-0001",
-      "query": "...",
-      "query_form": "lookup | multi_hop | temporal | numeric",
-      "gold": [{"doc_id": "...", "char_start": 0, "char_end": 0}],
-      "unanswerable": false,
-      "notes": "...",
-      "added_at": "2026-09-01",
-      "author": "..."
-    }
-  ]
-}
-```
-
-Two things `questions.json` cannot express and this must:
-
-- **`gold` as spans** enables recall@k. Keyword presence gives a precision-ish
-  signal with no denominator; recall needs a known set of relevant items.
-- **`negative` / `unanswerable` items.** Confidently citing a superseded circular
-  is the characteristic failure of regulatory RAG. A metric suite that cannot
-  catch it is decoration.
-
-`query_form` is not bookkeeping — it is the key the UI reports reliability
-against, which makes predicting it a first-class component. See below.
-
----
-
-## Query classification
-
-The reliability panel reports numbers *for this kind of question*, so the served
-path must decide what kind of question it just received. That is a text
-classification task and it is treated as one — with the same rigour as any
-sentiment or intent classifier, not as a helper function.
-
-### Form and answerability are separate axes
-
-The original taxonomy conflated two things, and only one of them is classifiable:
-
-| Axis | Property of | Predictable from query text? |
-|---|---|---|
-| **Form** — `lookup`, `multi_hop`, `temporal`, `numeric` | The question | **Yes** |
-| **Answerability** — `unanswerable` | The *(query, snapshot)* pair | **No, not in principle** |
-
-"What did the EPA say about TRI thresholds in 2024" is a `lookup` if that notice
-is in the snapshot and a negative if it is not. Identical text, different class,
-depending on a corpus the classifier never sees. Asking a text classifier to
-predict it is ill-posed, not merely hard.
-
-So `negative` is removed from the form enum. Answerability stays a separate
-boolean: ground truth in the eval set, decided at **retrieval time** in the
-served path, and scored by refusal correctness — which already exists.
-
-### Label agreement is measured before any model is built
-
-**Blocking prerequisite.** Two annotators independently label the same ~40
-queries; compute kappa on the taxonomy itself.
-
-If humans cannot agree whether a question is `multi_hop` or `lookup`, no
-classifier can be accurate — it would be fitting noise, and its reported F1 would
-mean nothing. This is the judge-calibration discipline applied one level earlier.
-
-Expected outcome: **`multi_hop` is where agreement collapses**, because "does
-this need two documents?" depends on the corpus and on how thorough the annotator
-is being. If its kappa is low, the class is merged or dropped — the response is
-never a better model for an incoherent class. `temporal` and `numeric` have clear
-textual markers and should hold.
-
-### Method
-
-**Baseline: embed the query, kNN against the labeled eval set.** The query is
-already embedded for retrieval, so classification costs one vector comparison —
-no API call, no training, no measurable latency. For four well-separated classes
-this may simply be the answer.
-
-**Bootstrap and fallback: LLM few-shot**, while the labeled set is too small for
-kNN to have support, and if kNN's macro-F1 proves poor. Both are measured against
-the same held-out split and the numbers decide. Fine-tuning a small classifier
-enters only if both lose.
-
-### Metrics
-
-- **Confusion matrix**, not accuracy alone — which classes bleed into which is
-  the actionable signal
-- **Per-class precision / recall / F1, plus macro-F1** — accuracy hides a rare
-  class that is always wrong, and `multi_hop` will be rare
-- **Held-out split.** Tuning the classifier on the queries retrieval is scored
-  against launders the numbers
-- `classify` appears as its own stage in the latency breakdown
-
-### Failure policy
-
-When the classifier is uncertain, the panel shows the **worst reliability among
-the candidate classes** — not the average, and not a corpus-wide average.
-
-An average is optimistic: for a query ambiguous between `lookup` (0.88) and
-`multi_hop` (0.61), showing 0.75 overstates the case for the reading more likely
-to be wrong. Showing 0.61 under-promises. On a system whose entire claim is
-honest uncertainty, failing toward under-promising is the only defensible
-direction. Corpus-wide averages are the last resort, used only when no class
-survives the confidence threshold.
-
----
-
-## Judge calibration protocol
-
-1. Rubric with **independent dimensions**: groundedness (every claim traceable to
-   a retrieved span), answer correctness, citation correctness, appropriate
-   refusal. A single 1-5 "quality" score is unfalsifiable.
-2. Hand-label **75-100 generations**, stratified across query forms and across
-   good and bad outputs. Stored in `HumanLabel`, versioned with the eval set.
-3. **Cohen's kappa per dimension** between judge and human, with a confidence
-   interval rather than a point estimate.
-4. **Kappa is printed next to every judged score — in reports and in the UI.**
-   Below ~0.6 the surface says the judge is not trustworthy on that dimension
-   rather than quietly showing the number.
-5. Recalibrate whenever `JUDGE_MODEL` or the rubric changes. A judge swapped
-   without recalibration invalidates the generation metrics.
-
-Position-bias and self-preference checks — shuffle candidate order, never judge
-with the generator model — are part of the protocol, not extras.
-
----
-
-## Cost and latency instrumentation
-
-`llm_providers/base.py` declares `generate(...) -> str`, discarding token usage
-before it can be recorded. It becomes:
-
-```python
-@dataclass
-class LLMResult:
-    text: str
-    model: str
-    input_tokens: int
-    output_tokens: int
-    cached_input_tokens: int
-    latency_ms: float
-    provider: str
-```
-
-All four providers implement it. Pricing lives in a pinned per-model table
-recorded into each result file, never a hardcoded constant that goes stale.
-
-Stage timing on the query path — `embed`, `search`, `rerank`, `generate` — so a
-p95 regression is attributable to a stage rather than reported as "it got
-slower." Report p50/p95/p99, never means.
-
----
-
-## CI tiers
-
-A 1.3GB embedding model, a vector store, and paid judge calls cannot run per push.
-
-| Tier | Trigger | Contents | Network |
-|---|---|---|---|
-| **1 — regression** | Every PR | Frozen snapshot, cached query embeddings, cached ranked lists. Retrieval metrics asserted against floors. Unit tests on chunking, span-to-chunk resolution, metric math, cost arithmetic. | None |
-| **2 — full** | Nightly + label | Real re-index, retrieval, generation, judge. Writes a dated result file and report. | Yes |
-| **3 — drift** | On new snapshot | Same code, two snapshots. Produces the drift report. | Yes |
-
-Tier 1 must run in under a couple of minutes with no API keys. That constraint
-shapes fixture design, so it is decided now rather than discovered later.
-
----
-
-## The work, in phases
-
-**Phase 0 — thin slice.** One source, one hardcoded snapshot, end-to-end. The
-point is to find out early whether the retrieval problems are as interesting as
-this document claims, before building infrastructure for them.
-
-| # | Item | Size |
-|---|---|---|
-| 0.1 | Federal Register fetcher, ~1-2k docs, one snapshot on disk. Verify rate limits and terms first | M |
-| 0.2 | Strip the book — deletions above, schema rewrite. **Destructive; needs explicit green light** | L |
-| 0.3 | Generalize the index: `doc_id`, `snapshot_id`, chunk ids carried through the reranker | M |
-| 0.4 | ~20 eval queries with gold spans, including unanswerables. **Two-annotator agreement pass on `query_form` before the taxonomy is frozen** — a class humans cannot agree on is merged or dropped now, not modelled later | M |
-| 0.5 | Fix the sparse leg and the asymmetric query prefix; run the dense/sparse/hybrid sweep | M |
-| 0.6 | Recall@k and nDCG in `evaluate.py`, per-query-form breakdown | M |
-| 0.7 | Minimal UI: query, cited answer, retrieved spans | S |
-
-**Done when:** you can ask the Federal Register a question, see what it retrieved,
-and point at a number saying whether hybrid beat dense.
-
-**Phase 1 — the instrument.** The thesis.
-
-| # | Item | Size |
-|---|---|---|
-| 1.1 | `LLMResult` contract across four providers + pricing table + stage timing | M |
-| 1.2 | Generation run + judge, metrics in a separate result file from retrieval | M |
-| 1.3 | Eval set to ~60 items; changelog and authoring flow | M |
-| 1.4 | Human calibration: label store, kappa computation, gating | M |
-| 1.4b | **Query-form classifier**: kNN-over-query-embedding baseline vs LLM few-shot, held-out split, confusion matrix, per-class and macro F1. Its own stage in the latency breakdown | M |
-| 1.5 | Reliability panel in the UI, keyed by predicted `query_form`, kappa shown, worst-case fallback under low confidence | S |
-| 1.6 | CI tiers 1 and 2 | M |
-| 1.7 | Per-run static HTML report | S |
-| 1.8 | Run-history dashboard: metric trends across runs, sweep comparison, cost/latency over time. Enforces the three comparability rules above. Regenerated by CI tier 2 | M |
-
-**Phase 2 — generalize.**
-
-| # | Item | Size |
-|---|---|---|
-| 2.1 | `SourcePlugin` interface, extracted from the Federal Register implementation | M |
-| 2.2 | arXiv source | M |
-| 2.3 | Content-addressed snapshot store with manifests | M |
-| 2.4 | Corpus drift report (CI tier 3) | M |
-| 2.5 | README, written last, when there are real numbers to put in it | S |
-
----
-
-## Explicitly out of scope
-
-- RBI and SEBI sources, until Phase 2 is done
-- Fine-tuning, agentic retrieval, query planning — measurable later, none of them
-  measurable now
-- Real-time or streaming ingestion. Snapshots are cut, not streamed
-- **Live query telemetry / production monitoring.** Deferred until there is real
-  traffic to monitor. The stage-timing work in 1.1 is its prerequisite, so
-  nothing is foreclosed
-- Any product surface beyond the QA page and the run-history dashboard
+Fine-tuning, agentic retrieval, query planning, streaming ingestion, monitoring of
+live traffic, and sources without a public API.
