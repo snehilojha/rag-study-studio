@@ -62,7 +62,7 @@ def _rewrite_query(
     if not rewritten.strip():
         rewritten = question
 
-    logger.debug("Rewritten query: %s", rewritten)
+    logger.info("Rewritten: %s", rewritten)
     return rewritten
 
 
@@ -119,6 +119,7 @@ def ask_question(
                 topic_context += f"\nSummary: {topic.summary}"
 
     # --- Rewrite the query ---
+    logger.info("Question:  %s", question)
     rewritten = _rewrite_query(question, topic_context)
 
     # --- Embed the rewritten query, not the raw question ---
@@ -131,6 +132,7 @@ def ask_question(
         book_id=book_id,
         top_k=_RETRIEVE_TOP_K,
     )
+    logger.info("Found %d chunks, pages %s", len(results), [r["page_number"] for r in results])
 
     if not results:
         return {
@@ -153,6 +155,8 @@ def ask_question(
             "chapter_id": payload.get("chapter_id"),
             "book_id": payload.get("book_id"),
         })
+
+    logger.info("Kept %d chunks, pages %s", len(reranked), [r["page_number"] for r in reranked])
 
     # --- Generate answer via LLM (uses original question, not rewritten) ---
     llm = get_llm_client()

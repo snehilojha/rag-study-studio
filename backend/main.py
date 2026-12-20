@@ -1,11 +1,21 @@
 """FastAPI application entrypoint."""
 
+import logging
 from contextlib import asynccontextmanager
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from pathlib import Path
 from config import settings
 from database import create_db_and_tables
+
+# Show the app's own INFO logs; keep chatty libraries to warnings.
+logging.basicConfig(
+    level=logging.INFO,
+    format="%(asctime)s  %(levelname)-7s %(name)s: %(message)s",
+    datefmt="%H:%M:%S",
+)
+for _name in ("httpx", "sentence_transformers", "huggingface_hub"):
+    logging.getLogger(_name).setLevel(logging.WARNING)
 
 
 @asynccontextmanager
