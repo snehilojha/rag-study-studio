@@ -2,7 +2,7 @@
 """Retrieval evaluation for this stack.
 
 Scores Qdrant retrieval against the hand-annotated question set in
-questions.json, using Precision@K and Mean Reciprocal Rank.
+questions.json, using hit@K and Mean Reciprocal Rank.
 
 Two variants are measured on every run:
 
@@ -54,14 +54,13 @@ MATCH_THRESHOLD = 0.67
 # "generalizes" -> "gener", "branching" -> "branc", "bayes" -> "bayes".
 MIN_ROOT_LEN = 5
 
-METRICS = ("p1", "p3", "p5", "mrr")
+METRICS = ("hit@1", "hit@3", "hit@5", "mrr")
+# Result files saved before the rename use these names.
+OLD_NAMES = {"hit@1": "p1", "hit@3": "p3", "hit@5": "p5"}
 VARIANTS = ("retrieval", "reranked")
 
 
-# ---------------------------------------------------------------------------
 # Relevance scoring -- no dependency on how the chunks were retrieved
-# ---------------------------------------------------------------------------
-
 def keyword_root(kw: str) -> str:
     """Truncate a keyword to a root for stem-aware substring matching."""
     return kw.lower()[:min(MIN_ROOT_LEN, len(kw))]
@@ -86,17 +85,14 @@ def reciprocal_rank(chunks: list[dict], keywords: list[str]) -> float:
 def score(chunks: list[dict], keywords: list[str]) -> dict:
     """Per-question scores for one ranked list."""
     return {
-        "p1": 1.0 if chunks and chunk_matches(chunks[0], keywords) else 0.0,
-        "p3": 1.0 if any(chunk_matches(c, keywords) for c in chunks[:3]) else 0.0,
-        "p5": 1.0 if any(chunk_matches(c, keywords) for c in chunks[:5]) else 0.0,
+        "hit@1": 1.0 if chunks and chunk_matches(chunks[0], keywords) else 0.0,
+        "hit@3": 1.0 if any(chunk_matches(c, keywords) for c in chunks[:3]) else 0.0,
+        "hit@5": 1.0 if any(chunk_matches(c, keywords) for c in chunks[:5]) else 0.0,
         "mrr": reciprocal_rank(chunks, keywords),
     }
 
 
-# ---------------------------------------------------------------------------
 # Retrieval -- through the application's own code path, deliberately
-# ---------------------------------------------------------------------------
-
 def retrieve_variants(
     query: str,
     *,
@@ -249,7 +245,8 @@ def compare(current: dict, prior_path: Path) -> None:
             continue
         print(f"  [{variant}]")
         for m in METRICS:
-            was = prior["metrics"][variant].get(m)
+            old = prior["metrics"][variant]
+            was = old.get(m, old.get(OLD_NAMES.get(m)))
             now = current["metrics"][variant].get(m)
             if was is None or now is None:
                 continue
@@ -296,10 +293,10 @@ def evaluate(questions: list[dict], args) -> dict:
             line = f"{i:<4}"
             for v in variants:
                 s = row["scores"][v]
-                line += f"{('hit' if s['p1'] else '-'):<12}{('hit' if s['p5'] else '-'):<12}"
+                line += f"{('hit' if s['hit@1'] else '-'):<12}{('hit' if s['hit@5'] else '-'):<12}"
             print(f"{line}{query[:50]}")
 
-            missed_everywhere = all(row["scores"][v]["p5"] == 0.0 for v in variants)
+            missed_everywhere = all(row["scores"][v]["hit@5"] == 0.0 for v in variants)
             if missed_everywhere:
                 roots = [keyword_root(k) for k in keywords]
                 top = results[variants[0]]
@@ -321,7 +318,7 @@ def print_metrics(result: dict) -> None:
     print(f"  {'metric':<8}" + "".join(f"{v:<12}" for v in result["metrics"]))
     print("  " + "-" * 32)
     for m in METRICS:
-        label = "MRR" if m == "mrr" else f"P@{m[1]}"
+        label = "MRR" if m == "mrr" else m
         row = "".join(f"{result['metrics'][v][m]:<12.3f}" for v in result["metrics"])
         print(f"  {label:<8}{row}")
 

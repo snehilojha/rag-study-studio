@@ -110,7 +110,7 @@ Requires Qdrant reachable at `QDRANT_URL` and at least one book with
 One run is committed: `eval/results/baseline-2026-08-24.json`, measured
 2026-08-28 against 305 chunks of *Data Science from Scratch*, 20 questions.
 
-| Variant | P@1 | P@3 | P@5 | MRR |
+| Variant | hit@1 | hit@3 | hit@5 | MRR |
 |---|---|---|---|---|
 | retrieval | 0.70 | 0.75 | 0.85 | 0.747 |
 | reranked | 0.80 | 0.85 | 0.90 | 0.838 |

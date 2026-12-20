@@ -1,6 +1,6 @@
 # Retrieval Evaluation
 
-Measures retrieval quality with Precision@K and Mean Reciprocal Rank against a
+Measures retrieval quality with hit@K and Mean Reciprocal Rank against a
 hand-annotated question set.
 
 ## Provenance
@@ -79,7 +79,7 @@ outright.
 Roughly 60 of the 229 lines in the original FAISS script (`evaluate_faiss.py`,
 removed 2026-12-20; still in git at commit `e52cc35`, under `eval/reference/`):
 
-- the metric definitions — P@1/3/5 and MRR by first relevant chunk
+- the metric definitions — hit@1/3/5 and MRR by first relevant chunk
 - `MATCH_THRESHOLD = 0.67` and `MIN_ROOT_LEN = 5`, and the reasoning behind
   them: strict AND-matching produced false negatives on correct retrievals
 - keyword presence as the relevance signal, which is what makes the harness
