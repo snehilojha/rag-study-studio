@@ -48,7 +48,7 @@ class Settings(BaseSettings):
     MAX_UPLOAD_MB: int = 100
 
     class Config:
-        env_file = ".env"
+        env_file = BASE_DIR / "backend" / ".env"  # works from any folder
         env_file_encoding = "utf-8"
 
 settings = Settings() # type: ignore
