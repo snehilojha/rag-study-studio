@@ -6,8 +6,8 @@ questions.json, using hit@K and Mean Reciprocal Rank.
 
 Two variants are measured on every run:
 
-    retrieval   search_chunks(top_k=K)              -- what the vector store finds
-    reranked    search_chunks(top_k=N) -> rerank(K) -- what the app actually shows
+    retrieval   search_chunks(top_k=N) -> first K   -- what the vector store finds
+    reranked    the same N chunks -> rerank(K)      -- what the app actually shows
 
 The delta between them is what the cross-encoder buys. The old FAISS harness
 had no reranker and could not measure this.
@@ -92,7 +92,7 @@ def score(chunks: list[dict], keywords: list[str]) -> dict:
     }
 
 
-# Retrieval -- through the application's own code path, deliberately
+# Retrieval, collects both the 5 of both the retriever and reranker
 def retrieve_variants(
     query: str,
     *,
@@ -108,19 +108,17 @@ def retrieve_variants(
     """
     from services.embedder import embed_query
     from services.vector_store import search_chunks
+    from services.reranker import rerank
 
     vector = embed_query(query)
 
+    candidates = search_chunks(query_vector=vector, book_id=book_id, top_k=retrieve_k)
     out: dict[str, list[dict]] = {
-        "retrieval": search_chunks(query_vector=vector, book_id=book_id, top_k=top_k)
+        "retrieval": candidates[:top_k]
     }
-
     if not use_reranker:
         return out
-
-    from services.reranker import rerank
-
-    candidates = search_chunks(query_vector=vector, book_id=book_id, top_k=retrieve_k)
+    
     if not candidates:
         out["reranked"] = []
         return out
@@ -172,7 +170,8 @@ def collect_config(args) -> dict:
     }
 
     try:
-        from services.vector_store import COLLECTION_NAME, _get_client
+        from services.vector_store import COLLECTION_NAME,PREFETCH_MULTIPLIER, _get_client
+        cfg['prefetch_per_leg'] = args.retrieve_k * PREFETCH_MULTIPLIER
         cfg["collection"] = COLLECTION_NAME
         cfg["points"] = _get_client().count(COLLECTION_NAME).count
     except Exception as exc:  # noqa: BLE001 -- provenance is best-effort
@@ -197,7 +196,7 @@ def collect_config(args) -> dict:
 BLOCKING_KEYS = (
     "embedding_model", "chunk_size", "chunk_overlap",
     "top_k", "book_id_filter", "match_threshold", "min_root_len",
-    "device", "reranker_model", "retrieve_k",
+    "device", "reranker_model", "retrieve_k","prefetch_per_leg"
 )
 
 
@@ -353,6 +352,8 @@ def main() -> int:
     parser.add_argument("--debug", action="store_true",
                         help="Per-question hits, with keyword roots on a total miss")
     args = parser.parse_args()
+    if args.retrieve_k < args.top_k:
+        parser.error("--retrieve-k can't be smaller than --top-k")
 
     # Book text has characters Windows can't write to a file or pipe by default.
     sys.stdout.reconfigure(encoding="utf-8")

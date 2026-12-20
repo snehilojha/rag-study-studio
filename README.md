@@ -80,8 +80,8 @@ Two variants are measured on every run:
 
 | Variant | Path | Answers |
 |---|---|---|
-| `retrieval` | `search_chunks(top_k=5)` | What does the vector store find on its own? |
-| `reranked` | `search_chunks(top_k=12)` then `rerank(5)` | What does the app actually show? |
+| `retrieval` | `search_chunks(top_k=12)`, first 5 | What does the vector store find on its own? |
+| `reranked` | the same 12 chunks, then `rerank(5)` | What does the app actually show? |
 
 The gap between them is the cross-encoder's contribution.
 

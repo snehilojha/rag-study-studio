@@ -16,10 +16,11 @@ from services.embedder import get_embedding_dim
 logger = logging.getLogger(__name__)
 
 COLLECTION_NAME = "book_chunks"
+PREFETCH_MULTIPLIER = 2
 
 _CHUNK_ID_NAMESPACE = uuid.uuid5(uuid.NAMESPACE_URL, "rag_powered_study_tool/book_chunks")
 
-
+# same book, same position, same chunk settings gets same id every time
 def chunk_point_id(book_id: int, chapter_id: int, chunk_index: int,
                    chunk_size: int, chunk_overlap: int) -> str:
     """Same chunk, same chunking settings -> same ID, every run."""
@@ -28,8 +29,7 @@ def chunk_point_id(book_id: int, chapter_id: int, chunk_index: int,
 
 
 
-# Client singleton
-
+# opens the door and keeps the door open
 @lru_cache(maxsize=1)
 def _get_client() -> QdrantClient:
     """Create Qdrant client once and cache."""
@@ -41,15 +41,14 @@ def _get_client() -> QdrantClient:
 
 
 
-# Collection management
-
+# check if the collection already exists
 def collection_exists() -> bool:
     """Return True if the book_chunks collection already exists."""
     client = _get_client()
     existing = [c.name for c in client.get_collections().collections]
     return COLLECTION_NAME in existing
 
-
+# if not, then makes one
 def create_collection() -> None:
     """
     Create the book_chunks collection if it doesn't exist.
@@ -79,8 +78,7 @@ def create_collection() -> None:
     logger.info("Created collection '%s' with dim=%d.", COLLECTION_NAME, dim)
 
 
-# Upsert
-
+# puts the points on the map
 def upsert_chunks(
     book_id: int,
     chapter_id: int,
@@ -152,8 +150,7 @@ def upsert_chunks(
     )
 
 
-# Search
-
+# Search the map and hand back the points
 def search_chunks(
     query_vector: List[float],
     book_id: Optional[int] = None,
@@ -193,13 +190,13 @@ def search_chunks(
             qdrant_models.Prefetch(
                 query=query_vector,
                 using="",           # default dense vector
-                limit=k * 2,        # over-fetch before fusion
+                limit=k * PREFETCH_MULTIPLIER,        # over-fetch before fusion
             ),
             # Sparse leg — Qdrant handles BM25 internally via IDF modifier
             qdrant_models.Prefetch(
                 query=qdrant_models.SparseVector(indices=[], values=[]),
                 using="bm25",
-                limit=k * 2,
+                limit=k * PREFETCH_MULTIPLIER,
             ),
         ],
         query=qdrant_models.FusionQuery(fusion=qdrant_models.Fusion.RRF),
@@ -217,8 +214,6 @@ def search_chunks(
     return output
 
 # Delete
-
-
 def delete_book_chunks(book_id: int) -> None:
     """
     Delete all chunks belonging to a book from Qdrant.
