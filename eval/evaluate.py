@@ -118,18 +118,7 @@ def retrieve_variants(
     }
     if not use_reranker:
         return out
-    
-    if not candidates:
-        out["reranked"] = []
-        return out
-
-    ranked_texts = rerank(query, [c["text"] for c in candidates], top_k=top_k)
-
-    # rerank() returns bare strings; map them back to their payloads the way
-    # qa_service does. Identical chunk texts would collide here -- with
-    # overlapping chunks that is possible, so count it if it ever matters.
-    by_text = {c["text"]: c for c in candidates}
-    out["reranked"] = [by_text[t] for t in ranked_texts if t in by_text]
+    out['reranked'] = rerank(query, candidates, top_k = top_k)
     return out
 
 

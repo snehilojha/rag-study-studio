@@ -141,20 +141,7 @@ def ask_question(
         }
 
     # --- Rerank with cross-encoder (against the rewritten query) ---
-    chunk_texts = [r["text"] for r in results]
-    reranked_texts: list[str] = _rerank(rewritten, chunk_texts, top_k=_RERANK_TOP_K)
-
-    # Reconstruct enriched results with payload metadata
-    text_to_payload = {r["text"]: r for r in results}
-    reranked: list[dict] = []
-    for text in reranked_texts:
-        payload = text_to_payload.get(text, {})
-        reranked.append({
-            "text": text,
-            "page_number": payload.get("page_number"),
-            "chapter_id": payload.get("chapter_id"),
-            "book_id": payload.get("book_id"),
-        })
+    reranked = _rerank(rewritten, results, top_k=_RERANK_TOP_K)
 
     logger.info("Kept %d chunks, pages %s", len(reranked), [r["page_number"] for r in reranked])
 

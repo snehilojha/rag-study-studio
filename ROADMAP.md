@@ -43,27 +43,26 @@ harness on, and it avoids changing the corpus and the code at the same time.
 - The server logs what each question searched for, found and kept
 - Both scores in an evaluation come from the same search
 - A fresh baseline: `eval/results/baseline-2026-12-20.json`
+- Chunks keep their ID, page and chapter through the reranker
 
 ### Search fixes
 
 One at a time, with an evaluation run after each, compared with that baseline.
 
-1. **Carry chunk IDs through the reranker.** It returns only text today, so two
-   chunks with the same text can't be told apart.
-2. **Add the query prefix** the embedding model expects, on every search path.
-3. **Make keyword search work.** It is configured, but it is sent empty vectors,
+1. **Add the query prefix** the embedding model expects, on every search path.
+2. **Make keyword search work.** It is configured, but it is sent empty vectors,
    so search is by meaning only. Then compare meaning, keyword and both.
-4. **Stop indexing the contents and index pages.** They are 5% of the chunks but
+3. **Stop indexing the contents and index pages.** They are 5% of the chunks but
    48% of the search results across the evaluation questions, and they explain
    nothing.
 
 ### Answer fixes
 
-5. **Build citations from the retrieved chunks.** The language model writes the
+4. **Build citations from the retrieved chunks.** The language model writes the
    page numbers itself today, so it can get them wrong.
-6. **Make cached content belong to one book**, so a new book can't be served a
+5. **Make cached content belong to one book**, so a new book can't be served a
    deleted book's content.
-7. **Measure the query rewrite.** The app rewrites each question before searching,
+6. **Measure the query rewrite.** The app rewrites each question before searching,
    and the evaluation doesn't.
 
 ### Smaller fixes

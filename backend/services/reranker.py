@@ -21,7 +21,7 @@ def _get_reranker() -> CrossEncoder:
     return CrossEncoder(RERANKER_MODEL)
 
 
-def rerank(query: str, chunks: list[str], top_k: int | None = None) -> list[str]:
+def rerank(query: str, chunks: list[dict], top_k: int | None = None) -> list[dict]:
     """
     Rerank retrieved chunks by relevance to query using a cross-encoder.
 
@@ -42,8 +42,8 @@ def rerank(query: str, chunks: list[str], top_k: int | None = None) -> list[str]
     k = top_k or settings.RAG_TOP_K
 
     reranker = _get_reranker()
-    pairs = [(query, chunk) for chunk in chunks]
+    pairs = [(query, chunk['text']) for chunk in chunks]
     scores = reranker.predict(pairs)
 
     ranked = sorted(zip(scores, chunks), key=lambda x: x[0], reverse=True)
-    return [chunk for _, chunk in ranked[:k]]
+    return [{**chunk, "rerank_score": float(score)} for score, chunk in ranked[:k]]

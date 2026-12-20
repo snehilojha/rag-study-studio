@@ -47,7 +47,7 @@ def _retrieve_chunks(topic: Topic, book_id: int) -> list[str]:
         book_id=book_id,
         top_k=TOP_K,
     )
-    return rerank(query=topic.title, chunks=[r["text"] for r in results])
+    return [c["text"] for c in rerank(topic.title, results)]
     
 def _get_topic_with_book(topic_id: int, session: Session) -> tuple[Topic, int]:
     """Fetch topic and resolve its book_id via chapter relationship."""

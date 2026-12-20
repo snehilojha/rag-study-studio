@@ -129,18 +129,12 @@ both upsert and query. The IDF modifier weights sparse vectors you supply; it
 does not tokenize payload text for you. Fusion is therefore dense-only, and the
 committed baseline is dense + reranker despite the docstrings claiming hybrid.
 
-**2. Reranked chunks are keyed by their text.** `qa_service.py` and
-`evaluate.py` both map reranked strings back to payloads via
-`{chunk["text"]: chunk}`. Two chunks with identical text collide, so
-the wrong page can be attached. Chunk ids need to be carried through the
-reranker.
-
-**3. No asymmetric query prefix.** `embed_query()` is a bare wrapper around
+**2. No asymmetric query prefix.** `embed_query()` is a bare wrapper around
 `embed_texts()`. `snowflake-arctic-embed-l` expects a query-side prefix, its
 absence is silently costing retrieval quality, and the baseline above includes
 that cost.
 
-**4. Token usage is discarded at the interface.** `LLMClient.generate()` is
+**3. Token usage is discarded at the interface.** `LLMClient.generate()` is
 typed `-> str`, so cost can never be recorded without changing the contract.
 
 ---

@@ -208,6 +208,7 @@ def search_chunks(
     output = []
     for point in results:
         payload = point.payload or {}
+        payload['id'] = point.id
         payload["score"] = point.score
         output.append(payload)
 
