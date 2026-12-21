@@ -12,7 +12,7 @@ from sqlmodel import Session
 from models import Book, Topic
 from services.llm_client import get_llm_client
 from services.vector_store import search_chunks
-from services.embedder import embed_texts
+from services.embedder import embed_query
 from services.reranker import rerank as _rerank
 from prompts.qa import QA_SYSTEM, qa_user
 from prompts.query_rewrite import QUERY_REWRITE_SYSTEM, query_rewrite_user
@@ -123,8 +123,7 @@ def ask_question(
     rewritten = _rewrite_query(question, topic_context)
 
     # --- Embed the rewritten query, not the raw question ---
-    vectors = embed_texts([rewritten])
-    query_vector = vectors[0]
+    query_vector = embed_query(rewritten)
 
     # --- Retrieve from Qdrant (over-fetch) ---
     results = search_chunks(

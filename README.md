@@ -98,10 +98,17 @@ python eval/evaluate.py --compare eval/results/baseline-2026-12-20.json
 Requires Qdrant reachable at `QDRANT_URL` and at least one book with
 `status=ready`.
 
-### Current baseline
+### Current scores
 
-`eval/results/baseline-2026-12-20.json`: 20 questions against 305 chunks of
-*Data Science from Scratch*. Search fixes are compared with this run.
+20 questions against 305 chunks of *Data Science from Scratch*, from
+`eval/results/2026-12-20-C2.json`:
+
+| Variant | hit@1 | hit@3 | hit@5 | MRR |
+|---|---|---|---|---|
+| retrieval | 0.85 | 0.90 | 0.95 | 0.879 |
+| reranked | 0.85 | 0.95 | 0.95 | 0.900 |
+
+Before the search fixes (`eval/results/baseline-2026-12-20.json`):
 
 | Variant | hit@1 | hit@3 | hit@5 | MRR |
 |---|---|---|---|---|
@@ -111,7 +118,7 @@ Requires Qdrant reachable at `QDRANT_URL` and at least one book with
 A chunk counts as relevant when enough of the question's keywords appear in it,
 so these numbers are useful for comparing runs, not as a measure of answer
 quality. With 20 questions, one question moves a hit rate by 0.05. The earlier
-`baseline-2026-08-24.json` has the same scores but records fewer settings.
+`baseline-2026-08-24.json` matches the December baseline but records fewer settings.
 
 `eval/EXPERIMENTS.md` is inherited from the archived `rag_assistant` project and
 measured a different stack (`all-mpnet-base-v2`, FAISS, no reranker). Treat it as
@@ -129,12 +136,7 @@ both upsert and query. The IDF modifier weights sparse vectors you supply; it
 does not tokenize payload text for you. Fusion is therefore dense-only, and the
 committed baseline is dense + reranker despite the docstrings claiming hybrid.
 
-**2. No asymmetric query prefix.** `embed_query()` is a bare wrapper around
-`embed_texts()`. `snowflake-arctic-embed-l` expects a query-side prefix, its
-absence is silently costing retrieval quality, and the baseline above includes
-that cost.
-
-**3. Token usage is discarded at the interface.** `LLMClient.generate()` is
+**2. Token usage is discarded at the interface.** `LLMClient.generate()` is
 typed `-> str`, so cost can never be recorded without changing the contract.
 
 ---

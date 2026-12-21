@@ -149,8 +149,9 @@ def collect_config(args) -> dict:
         "match_threshold": MATCH_THRESHOLD,
         "min_root_len": MIN_ROOT_LEN,
     }
-    from services.embedder import _load_model
+    from services.embedder import _load_model, get_query_prefix
     model = _load_model()
+    cfg['query_prefix'] = get_query_prefix()
     cfg['device'] = model.device.type
     cfg['dtype'] = str(next(model.parameters()).dtype)
     cfg['versions'] = { 
@@ -185,7 +186,7 @@ def collect_config(args) -> dict:
 BLOCKING_KEYS = (
     "embedding_model", "chunk_size", "chunk_overlap",
     "top_k", "book_id_filter", "match_threshold", "min_root_len",
-    "device", "reranker_model", "retrieve_k","prefetch_per_leg"
+    "device", "reranker_model", "retrieve_k","prefetch_per_leg", "query_prefix",
 )
 
 

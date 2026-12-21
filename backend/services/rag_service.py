@@ -10,7 +10,7 @@ from models import Chapter, ConceptEdge, EdgeType, Topic
 from services.llm_client import get_llm_client
 from services.cache import get_cache, set_cache
 from services.vector_store import search_chunks
-from services.embedder import embed_texts
+from services.embedder import embed_query
 from prompts.theory import THEORY_SYSTEM, theory_user
 from prompts.practical import PRACTICAL_SYSTEM, practical_user
 from prompts.connections import CONNECTIONS_SYSTEM, connections_user
@@ -39,8 +39,7 @@ def _parse_json(raw: str) -> dict | list:
 
 def _retrieve_chunks(topic: Topic, book_id: int) -> list[str]:
     """Embed topic title and retrieve relevant chunks from Qdrant."""
-    vectors = embed_texts([topic.title])
-    query_vector = vectors[0]
+    query_vector = embed_query(topic.title)
 
     results = search_chunks(
         query_vector=query_vector,

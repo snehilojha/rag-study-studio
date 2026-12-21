@@ -59,8 +59,8 @@ Two variants are measured on every run:
 The gap between them is the cross-encoder's contribution. The archived harness
 had no reranker and could not measure it.
 
-Queries embed through `services.embedder`, so changes there — the missing
-asymmetric query prefix, for one — show up in the numbers without touching this
+Queries embed through `services.embedder`, so changes there — the query
+prefix, for one — show up in the numbers without touching this
 file.
 
 ## Comparing runs honestly

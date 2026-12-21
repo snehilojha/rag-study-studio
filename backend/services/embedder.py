@@ -49,6 +49,9 @@ def embed_texts(texts: List[str], batch_size: int = 32) -> List[List[float]]:
 
     return embeddings.tolist()
 
+# get the text the model wants in front of the question
+def get_query_prefix() -> str:
+    return _load_model().prompts.get('query',"")
 
 def embed_query(text: str) -> List[float]:
     """
@@ -60,7 +63,7 @@ def embed_query(text: str) -> List[float]:
     Returns:
         Single vector as a list of floats.
     """
-    results = embed_texts([text])
+    results = embed_texts([get_query_prefix() + text])
     return results[0]
 
 
