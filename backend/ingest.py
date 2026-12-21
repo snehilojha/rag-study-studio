@@ -10,6 +10,7 @@ Usage:
     python backend/ingest.py "path/to/book.pdf" [more.pdf ...]
     python backend/ingest.py --list
     python backend/ingest.py --delete 3
+    python backend/ingest.py --reindex 1        # rebuild one book's search data, keep everything else
     python backend/ingest.py --reset            # drop every book and its vectors
 """
 
@@ -115,6 +116,26 @@ def cmd_delete(session: Session, book_id: int) -> int:
     return 0
 
 
+def cmd_reindex(session: Session, book_id: int) -> int:
+    from services.ingest_service import index_chapters
+    from services.vector_store import create_collection, delete_book_chunks
+
+    book = session.get(Book, book_id)
+    if not book:
+        print(f"No book with id {book_id}.", file=sys.stderr)
+        return 1
+
+    chapters = session.exec(
+        select(Chapter).where(Chapter.book_id == book_id).order_by(Chapter.order_index)
+    ).all()
+
+    create_collection()          # nothing to clear if it doesn't exist yet
+    delete_book_chunks(book_id)  # clear the old chunks so none are left behind
+    count = index_chapters(book, chapters, progress=_progress)
+    print(f"\nRe-indexed book {book_id}: {count} chunks from {len(chapters)} chapters")
+    return 0
+
+
 def cmd_reset(session: Session) -> int:
     from services.vector_store import COLLECTION_NAME, _get_client
 
@@ -181,6 +202,8 @@ def main() -> int:
     parser.add_argument("paths", nargs="*", type=_caller_path, help="PDF files to ingest")
     parser.add_argument("--list", action="store_true", help="Show books, structure, and vector counts")
     parser.add_argument("--delete", type=int, metavar="ID", help="Delete one book and its vectors")
+    parser.add_argument("--reindex", type=int, metavar="ID",
+                        help="Rebuild one book's search data; chapters, topics and quizzes stay")
     parser.add_argument("--reset", action="store_true", help="Delete every book and drop the collection")
     parser.add_argument("--verbose", action="store_true", help="Show pipeline logging")
     args = parser.parse_args()
@@ -197,6 +220,8 @@ def main() -> int:
             return cmd_list(session)
         if args.delete is not None:
             return cmd_delete(session, args.delete)
+        if args.reindex is not None:
+            return cmd_reindex(session, args.reindex)
         if args.reset:
             return cmd_reset(session)
         if args.paths:

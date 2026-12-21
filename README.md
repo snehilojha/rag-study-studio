@@ -21,8 +21,9 @@ question set.
 |---|---|
 | API | FastAPI + Uvicorn |
 | Persistence | SQLite via SQLModel |
-| Vector store | Qdrant (server mode, RRF fusion configured) |
+| Vector store | Qdrant (server mode): meaning and keyword search, merged with RRF |
 | Embeddings | `Snowflake/snowflake-arctic-embed-l` (sentence-transformers) |
+| Keyword search | `Qdrant/bm25` word lists (fastembed) |
 | Reranker | `cross-encoder/ms-marco-MiniLM-L-6-v2` |
 | Generation | Pluggable: Anthropic, OpenAI, OpenRouter, Ollama |
 | PDF extraction | PyMuPDF + pdfplumber |
@@ -35,13 +36,18 @@ question set.
 3. **Chunk.** Token-accurate chunking through the embedding model's own
    tokenizer (500 tokens, 50 overlap), with a parallel token-to-page map so
    every chunk records the page it actually started on rather than an estimate.
-4. **Embed and upsert.** Into a single Qdrant collection (`book_chunks`) with a
-   `book_id` payload filter for per-book isolation.
+4. **Embed and upsert.** Each chunk gets a meaning vector and a BM25 word list,
+   saved into a single Qdrant collection (`book_chunks`) with a `book_id`
+   payload filter for per-book isolation.
+
+`python backend/ingest.py --reindex <id>` rebuilds one book's search data
+without touching its chapters, topics or quizzes.
 
 ### Query pipeline
 
-`embed -> search(top_k=12) -> cross-encoder rerank(top_k=5) -> generate`, with
-an LLM query-rewriting step ahead of retrieval.
+`embed -> hybrid search(top_k=12) -> cross-encoder rerank(top_k=5) -> generate`,
+with an LLM query-rewriting step ahead of retrieval. Hybrid search runs a
+meaning search and a keyword search and merges the two lists with RRF.
 
 ### API surface
 
@@ -76,7 +82,9 @@ Two variants are measured on every run:
 | `retrieval` | `search_chunks(top_k=12)`, first 5 | What does the vector store find on its own? |
 | `reranked` | the same 12 chunks, then `rerank(5)` | What does the app actually show? |
 
-The gap between them is the cross-encoder's contribution.
+The gap between them is the cross-encoder's contribution. `--search` picks the
+search: `dense` (meaning only), `sparse` (keywords only) or `hybrid` (both, the
+default and what the app uses).
 
 ### It refuses to compare across drift
 
@@ -91,6 +99,7 @@ across two different systems is not attributable to anything.**
 
 ```bash
 python eval/evaluate.py --questions eval/questions.json --debug
+python eval/evaluate.py --search dense
 python eval/evaluate.py --output eval/results/baseline.json
 python eval/evaluate.py --compare eval/results/baseline-2026-12-20.json
 ```
@@ -100,13 +109,25 @@ Requires Qdrant reachable at `QDRANT_URL` and at least one book with
 
 ### Current scores
 
-20 questions against 305 chunks of *Data Science from Scratch*, from
-`eval/results/2026-12-20-C2.json`:
+20 questions against 305 chunks of *Data Science from Scratch*, with hybrid
+search, from `eval/results/2026-12-21-C3.json`:
 
 | Variant | hit@1 | hit@3 | hit@5 | MRR |
 |---|---|---|---|---|
-| retrieval | 0.85 | 0.90 | 0.95 | 0.879 |
+| retrieval | 0.80 | 0.90 | 0.95 | 0.852 |
 | reranked | 0.85 | 0.95 | 0.95 | 0.900 |
+
+Search alone, by `--search` mode:
+
+| Search | hit@1 | hit@3 | hit@5 | MRR |
+|---|---|---|---|---|
+| dense (meaning) | 0.85 | 0.90 | 0.95 | 0.879 |
+| sparse (keywords) | 0.55 | 0.95 | 0.95 | 0.717 |
+| hybrid (both) | 0.80 | 0.90 | 0.95 | 0.852 |
+
+After the reranker all three score the same (0.85 / 0.95 / 0.95 / 0.900).
+Keyword search doesn't help on this book yet: it ranks the index pages highly,
+because they list terms word for word. Removing those pages is the next fix.
 
 Before the search fixes (`eval/results/baseline-2026-12-20.json`):
 
@@ -130,13 +151,7 @@ a record of *method*, not of results.
 
 These are being fixed in stage 1 of the [roadmap](ROADMAP.md).
 
-**1. The sparse leg is inert.** `vector_store.py` configures a `bm25` sparse
-vector with `Modifier.IDF`, then passes `SparseVector(indices=[], values=[])` on
-both upsert and query. The IDF modifier weights sparse vectors you supply; it
-does not tokenize payload text for you. Fusion is therefore dense-only, and the
-committed baseline is dense + reranker despite the docstrings claiming hybrid.
-
-**2. Token usage is discarded at the interface.** `LLMClient.generate()` is
+**1. Token usage is discarded at the interface.** `LLMClient.generate()` is
 typed `-> str`, so cost can never be recorded without changing the contract.
 
 ---

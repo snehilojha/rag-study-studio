@@ -43,6 +43,7 @@ def _retrieve_chunks(topic: Topic, book_id: int) -> list[str]:
 
     results = search_chunks(
         query_vector=query_vector,
+        query_text=topic.title,
         book_id=book_id,
         top_k=TOP_K,
     )

@@ -46,24 +46,27 @@ harness on, and it avoids changing the corpus and the code at the same time.
 - Chunks keep their ID, page and chapter through the reranker
 - Questions get the prefix the embedding model expects (reranked hit@1 0.80 to 0.85,
   MRR 0.838 to 0.900)
+- Keyword search works, and `--search` compares meaning, keywords and both. No gain
+  on this book yet: after the reranker all three score the same, and keyword search
+  ranks the index pages highly
+- `ingest.py --reindex` rebuilds a book's search data without touching its chapters,
+  topics or quizzes
 
 ### Search fixes
 
 One at a time, with an evaluation run after each, compared with that baseline.
 
-1. **Make keyword search work.** It is configured, but it is sent empty vectors,
-   so search is by meaning only. Then compare meaning, keyword and both.
-2. **Stop indexing the contents and index pages.** They are 5% of the chunks but
-   19% of the search results across the evaluation questions, and they explain
-   nothing.
+1. **Stop indexing the contents and index pages.** They are 5% of the chunks but
+   26% of the search results across the evaluation questions (19% with meaning
+   search alone), and they explain nothing.
 
 ### Answer fixes
 
-3. **Build citations from the retrieved chunks.** The language model writes the
+2. **Build citations from the retrieved chunks.** The language model writes the
    page numbers itself today, so it can get them wrong.
-4. **Make cached content belong to one book**, so a new book can't be served a
+3. **Make cached content belong to one book**, so a new book can't be served a
    deleted book's content.
-5. **Measure the query rewrite.** The app rewrites each question before searching,
+4. **Measure the query rewrite.** The app rewrites each question before searching,
    and the evaluation doesn't.
 
 ### Smaller fixes

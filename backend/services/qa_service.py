@@ -128,6 +128,7 @@ def ask_question(
     # --- Retrieve from Qdrant (over-fetch) ---
     results = search_chunks(
         query_vector=query_vector,
+        query_text=rewritten,
         book_id=book_id,
         top_k=_RETRIEVE_TOP_K,
     )

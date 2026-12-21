@@ -13,6 +13,9 @@ qdrant-client
 # Embeddings + reranking
 sentence-transformers
 
+# Keyword search (BM25 word lists)
+fastembed
+
 # PDF extraction
 pymupdf
 pdfplumber

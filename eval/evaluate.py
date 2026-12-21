@@ -27,6 +27,7 @@ remember.
 Usage:
     python eval/evaluate.py --questions eval/questions.json
     python eval/evaluate.py --questions eval/questions.json --debug
+    python eval/evaluate.py --questions eval/questions.json --search dense
     python eval/evaluate.py --questions eval/questions.json --book-id 1
     python eval/evaluate.py --questions eval/questions.json --output eval/results/baseline.json
     python eval/evaluate.py --questions eval/questions.json --compare eval/results/baseline.json
@@ -100,6 +101,7 @@ def retrieve_variants(
     top_k: int,
     retrieve_k: int,
     use_reranker: bool,
+    search: str,
 ) -> dict[str, list[dict]]:
     """Return {variant: ranked chunk dicts} for one query.
 
@@ -112,7 +114,8 @@ def retrieve_variants(
 
     vector = embed_query(query)
 
-    candidates = search_chunks(query_vector=vector, book_id=book_id, top_k=retrieve_k)
+    candidates = search_chunks(query_vector=vector, query_text=query, book_id=book_id,
+                               top_k=retrieve_k, mode=search)
     out: dict[str, list[dict]] = {
         "retrieval": candidates[:top_k]
     }
@@ -145,6 +148,7 @@ def collect_config(args) -> dict:
         "chunk_overlap": settings.CHUNK_OVERLAP,
         "top_k": args.top_k,
         "retrieve_k": args.retrieve_k,
+        "search_mode": args.search,
         "book_id_filter": args.book_id,
         "match_threshold": MATCH_THRESHOLD,
         "min_root_len": MIN_ROOT_LEN,
@@ -156,11 +160,12 @@ def collect_config(args) -> dict:
     cfg['dtype'] = str(next(model.parameters()).dtype)
     cfg['versions'] = { 
         name: version(name)
-        for name in ("torch", "sentence-transformers","qdrant-client")
+        for name in ("torch", "sentence-transformers", "qdrant-client", "fastembed")
     }
 
     try:
-        from services.vector_store import COLLECTION_NAME,PREFETCH_MULTIPLIER, _get_client
+        from services.vector_store import COLLECTION_NAME, KEYWORD_MODEL, PREFETCH_MULTIPLIER, _get_client
+        cfg["keyword_model"] = KEYWORD_MODEL
         cfg['prefetch_per_leg'] = args.retrieve_k * PREFETCH_MULTIPLIER
         cfg["collection"] = COLLECTION_NAME
         cfg["points"] = _get_client().count(COLLECTION_NAME).count
@@ -187,6 +192,7 @@ BLOCKING_KEYS = (
     "embedding_model", "chunk_size", "chunk_overlap",
     "top_k", "book_id_filter", "match_threshold", "min_root_len",
     "device", "reranker_model", "retrieve_k","prefetch_per_leg", "query_prefix",
+    "search_mode", "keyword_model",
 )
 
 
@@ -267,6 +273,7 @@ def evaluate(questions: list[dict], args) -> dict:
             top_k=args.top_k,
             retrieve_k=args.retrieve_k,
             use_reranker=args.rerank,
+            search=args.search,
         )
 
         row = {"question": query, "keywords": keywords, "scores": {}}
@@ -334,6 +341,9 @@ def main() -> int:
                         help="Ranked list length that gets scored (default: 5)")
     parser.add_argument("--retrieve-k", type=int, default=12,
                         help="Over-fetch depth before reranking; matches qa_service (default: 12)")
+    parser.add_argument("--search", choices=("hybrid", "dense", "sparse"), default="hybrid",
+                        help="hybrid = meaning + keywords (what the app uses), dense = meaning only, "
+                             "sparse = keywords only (default: hybrid)")
     parser.add_argument("--no-rerank", dest="rerank", action="store_false",
                         help="Skip the reranked variant (faster; retrieval only)")
     parser.add_argument("--output", default=None, help="Write results JSON here")
@@ -373,6 +383,7 @@ def main() -> int:
     ready = [b for b in corpus if b["status"] == "ready"]
     print(f"Corpus: {len(ready)} ready book(s), {config.get('points', '?')} points"
           + (f", filtered to book_id={args.book_id}" if args.book_id else ""))
+    print(f"Search: {args.search}")
     for b in ready:
         print(f"  [{b['id']}] {b['title'][:66]}")
 

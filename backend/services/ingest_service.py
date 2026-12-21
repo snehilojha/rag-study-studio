@@ -30,6 +30,39 @@ ProgressFn = Callable[[str, int, int], None]
 def _noop(stage: str, current: int, total: int) -> None:
     pass
 
+def index_chapters(
+    book: Book,
+    chapters: list[Chapter],
+    *,
+    progress: ProgressFn = _noop,
+) -> int:
+    """Chunk, embed and save each chapter's text. Returns how many chunks were saved."""
+    create_collection()
+    total = len(chapters)
+    chunk_total = 0
+
+    for i, chapter in enumerate(chapters, start=1):
+        progress("embed", i, total)
+
+        pages = extract_pages(book.file_path, chapter.start_page, chapter.end_page)
+        chunks = chunk_pages(pages, book_id=book.id, chapter_id=chapter.id)
+        if not chunks:
+            logger.debug("book_id=%d chapter %d: no text, skipping.", book.id, i)
+            continue
+
+        texts = [c.text for c in chunks]
+        upsert_chunks(
+            book_id=book.id,
+            chapter_id=chapter.id,
+            texts=texts,
+            vectors=embed_texts(texts),
+            page_numbers=[c.page_number for c in chunks],
+            chunk_indices=[c.chunk_index for c in chunks],
+        )
+        chunk_total += len(chunks)
+
+    return chunk_total
+
 
 def ingest_book(
     book: Book,
@@ -88,29 +121,7 @@ def ingest_book(
         progress("structure", 1, 1)
 
         # 2. Chunk, embed, upsert — per chapter.
-        create_collection()
-        total = len(chapters)
-        chunk_total = 0
-
-        for i, (chapter, chapter_data) in enumerate(zip(chapters, structure.chapters), start=1):
-            progress("embed", i, total)
-
-            pages = extract_pages(file_path, chapter_data.start_page, chapter_data.end_page)
-            chunks = chunk_pages(pages, book_id=book.id, chapter_id=chapter.id)
-            if not chunks:
-                logger.debug("book_id=%d chapter %d: no text, skipping.", book.id, i)
-                continue
-
-            texts = [c.text for c in chunks]
-            upsert_chunks(
-                book_id=book.id,
-                chapter_id=chapter.id,
-                texts=texts,
-                vectors=embed_texts(texts),
-                page_numbers=[c.page_number for c in chunks],
-                chunk_indices=[c.chunk_index for c in chunks],
-            )
-            chunk_total += len(chunks)
+        chunk_total = index_chapters(book, chapters, progress=progress)
 
         if chunk_total == 0:
             # `ready` with an empty index is the failure that produced a library
@@ -125,7 +136,7 @@ def ingest_book(
         session.refresh(book)
 
         logger.info("book_id=%d ingested: %d chunks.", book.id, chunk_total)
-        progress("done", total, total)
+        progress("done", len(chapters), len(chapters))
         return book
 
     except Exception:
