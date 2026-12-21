@@ -109,25 +109,29 @@ Requires Qdrant reachable at `QDRANT_URL` and at least one book with
 
 ### Current scores
 
-20 questions against 305 chunks of *Data Science from Scratch*, with hybrid
-search, from `eval/results/2026-12-21-C3.json`:
+20 questions against 291 chunks of *Data Science from Scratch*, with hybrid
+search, from `eval/results/2026-12-22-C4.json`:
 
 | Variant | hit@1 | hit@3 | hit@5 | MRR |
 |---|---|---|---|---|
-| retrieval | 0.80 | 0.90 | 0.95 | 0.852 |
-| reranked | 0.85 | 0.95 | 0.95 | 0.900 |
+| retrieval | 0.85 | 0.95 | 0.95 | 0.892 |
+| reranked | 0.90 | 0.95 | 0.95 | 0.925 |
 
 Search alone, by `--search` mode:
 
 | Search | hit@1 | hit@3 | hit@5 | MRR |
 |---|---|---|---|---|
 | dense (meaning) | 0.85 | 0.90 | 0.95 | 0.879 |
-| sparse (keywords) | 0.55 | 0.95 | 0.95 | 0.717 |
-| hybrid (both) | 0.80 | 0.90 | 0.95 | 0.852 |
+| sparse (keywords) | 0.65 | 0.95 | 0.95 | 0.775 |
+| hybrid (both) | 0.85 | 0.95 | 0.95 | 0.892 |
 
-After the reranker all three score the same (0.85 / 0.95 / 0.95 / 0.900).
-Keyword search doesn't help on this book yet: it ranks the index pages highly,
-because they list terms word for word. Removing those pages is the next fix.
+After the reranker all three score the same (0.90 / 0.95 / 0.95 / 0.925).
+The contents and index pages are not indexed: they list terms word for word, so
+they took a quarter of the search results while explaining nothing.
+
+Hybrid search alone can differ between two identical runs: hit@3 0.90 or 0.95,
+MRR 0.888 or 0.892. RRF often gives two chunks exactly the same score, and Qdrant
+returns tied chunks in no fixed order. The reranked scores don't change.
 
 Before the search fixes (`eval/results/baseline-2026-12-20.json`):
 

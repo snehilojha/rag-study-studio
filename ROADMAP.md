@@ -51,22 +51,26 @@ harness on, and it avoids changing the corpus and the code at the same time.
   ranks the index pages highly
 - `ingest.py --reindex` rebuilds a book's search data without touching its chapters,
   topics or quizzes
+- The contents and index pages are no longer indexed. They were 5% of the chunks but
+  26% of the search results. Reranked hit@1 0.85 to 0.90, MRR 0.900 to 0.925, the same
+  in all three search modes
 
 ### Search fixes
 
 One at a time, with an evaluation run after each, compared with that baseline.
 
-1. **Stop indexing the contents and index pages.** They are 5% of the chunks but
-   26% of the search results across the evaluation questions (19% with meaning
-   search alone), and they explain nothing.
+1. **Rejoin words the PDF splits across lines** ("particu‐ larly"), so keyword
+   search and the embedding model see whole words.
+2. **Test merging the two searches by score instead of by position**, and keep it
+   only if it beats the current merge.
 
 ### Answer fixes
 
-2. **Build citations from the retrieved chunks.** The language model writes the
+3. **Build citations from the retrieved chunks.** The language model writes the
    page numbers itself today, so it can get them wrong.
-3. **Make cached content belong to one book**, so a new book can't be served a
+4. **Make cached content belong to one book**, so a new book can't be served a
    deleted book's content.
-4. **Measure the query rewrite.** The app rewrites each question before searching,
+5. **Measure the query rewrite.** The app rewrites each question before searching,
    and the evaluation doesn't.
 
 ### Smaller fixes

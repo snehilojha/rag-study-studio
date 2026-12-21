@@ -26,6 +26,10 @@ logger = logging.getLogger(__name__)
 # Called with (stage, current, total) so callers can show progress.
 ProgressFn = Callable[[str, int, int], None]
 
+# Chapters that list terms instead of explaining them. They match almost any
+# question but answer none, so they stay in the book map but are not indexed.
+SKIP_TITLES = {"table of contents", "contents", "index"}
+
 
 def _noop(stage: str, current: int, total: int) -> None:
     pass
@@ -43,6 +47,9 @@ def index_chapters(
 
     for i, chapter in enumerate(chapters, start=1):
         progress("embed", i, total)
+        if chapter.title.strip().lower() in SKIP_TITLES:
+            logger.info("book_id=%d: not indexing %r (it lists terms, explains nothing).", book.id, chapter.title)
+            continue
 
         pages = extract_pages(book.file_path, chapter.start_page, chapter.end_page)
         chunks = chunk_pages(pages, book_id=book.id, chapter_id=chapter.id)
