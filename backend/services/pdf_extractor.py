@@ -13,6 +13,7 @@ structure instead of generating it.
 from __future__ import annotations
 
 import logging
+import re
 from dataclasses import dataclass, field
 
 import fitz  # PyMuPDF
@@ -28,6 +29,17 @@ MIN_COVERAGE = 0.25
 
 SOURCE_TOC = "toc"
 SOURCE_FLAT = "flat"
+
+# Typesetting cuts long words at a line end with U+2010 (‐), which looks like "-".
+# The PDF text keeps the cut ("particu‐\nlarly"), so search sees two broken words.
+# Only U+2010 is joined: a plain "-" at a line end is usually a real compound word
+# ("in-\nmemory"), and joining it would give "inmemory".
+LINE_BREAK_HYPHEN = re.compile(r"\u2010[ \t]*\r?\n[ \t]*")
+
+
+def join_split_words(text: str) -> str:
+    """Rejoin words the typesetter cut across a line break."""
+    return LINE_BREAK_HYPHEN.sub("", text)
 
 
 @dataclass
@@ -219,7 +231,7 @@ def extract_pages(file_path: str, start_page: int, end_page: int) -> list[tuple[
         try:
             first = max(1, start_page)
             last = min(end_page, doc.page_count)
-            return [(n, doc[n - 1].get_text()) for n in range(first, last + 1)]
+            return [(n, join_split_words(doc[n - 1].get_text())) for n in range(first, last + 1)]
         finally:
             doc.close()
     except Exception:
@@ -237,4 +249,4 @@ def _pages_pdfplumber(file_path: str, start_page: int, end_page: int) -> list[tu
     with pdfplumber.open(file_path) as pdf:
         first = max(1, start_page)
         last = min(end_page, len(pdf.pages))
-        return [(n, pdf.pages[n - 1].extract_text() or "") for n in range(first, last + 1)]
+        return [(n, join_split_words(pdf.pages[n - 1].extract_text() or "")) for n in range(first, last + 1)]

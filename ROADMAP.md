@@ -54,23 +54,25 @@ harness on, and it avoids changing the corpus and the code at the same time.
 - The contents and index pages are no longer indexed. They were 5% of the chunks but
   26% of the search results. Reranked hit@1 0.85 to 0.90, MRR 0.900 to 0.925, the same
   in all three search modes
+- Words the PDF cuts across a line break ("particu‐ larly") are joined back together.
+  Reranked hit@1 fell 0.90 to 0.80 because every chunk boundary moved, not because of
+  the joined words: with the old boundaries kept, the scores matched exactly
 
 ### Search fixes
 
 One at a time, with an evaluation run after each, compared with that baseline.
 
-1. **Rejoin words the PDF splits across lines** ("particu‐ larly"), so keyword
-   search and the embedding model see whole words.
-2. **Test merging the two searches by score instead of by position**, and keep it
-   only if it beats the current merge.
+1. **Make hybrid search give the same results on every run.** The two searches are
+   merged by position, so chunks often tie and come back in no fixed order. Try
+   merging by score instead, and keep it only if it does as well after the reranker.
 
 ### Answer fixes
 
-3. **Build citations from the retrieved chunks.** The language model writes the
+2. **Build citations from the retrieved chunks.** The language model writes the
    page numbers itself today, so it can get them wrong.
-4. **Make cached content belong to one book**, so a new book can't be served a
+3. **Make cached content belong to one book**, so a new book can't be served a
    deleted book's content.
-5. **Measure the query rewrite.** The app rewrites each question before searching,
+4. **Measure the query rewrite.** The app rewrites each question before searching,
    and the evaluation doesn't.
 
 ### Smaller fixes
