@@ -102,6 +102,7 @@ def retrieve_variants(
     retrieve_k: int,
     use_reranker: bool,
     search: str,
+    fusion: str,
 ) -> dict[str, list[dict]]:
     """Return {variant: ranked chunk dicts} for one query.
 
@@ -115,7 +116,7 @@ def retrieve_variants(
     vector = embed_query(query)
 
     candidates = search_chunks(query_vector=vector, query_text=query, book_id=book_id,
-                               top_k=retrieve_k, mode=search)
+                               top_k=retrieve_k, mode=search, fusion=fusion)
     out: dict[str, list[dict]] = {
         "retrieval": candidates[:top_k]
     }
@@ -149,6 +150,7 @@ def collect_config(args) -> dict:
         "top_k": args.top_k,
         "retrieve_k": args.retrieve_k,
         "search_mode": args.search,
+        "fusion": args.fusion,
         "book_id_filter": args.book_id,
         "match_threshold": MATCH_THRESHOLD,
         "min_root_len": MIN_ROOT_LEN,
@@ -192,8 +194,11 @@ BLOCKING_KEYS = (
     "embedding_model", "chunk_size", "chunk_overlap",
     "top_k", "book_id_filter", "match_threshold", "min_root_len",
     "device", "reranker_model", "retrieve_k","prefetch_per_leg", "query_prefix",
-    "search_mode", "keyword_model",
+    "search_mode", "keyword_model", "fusion",
 )
+
+# Settings older result files don't record, with the value those runs used.
+UNRECORDED_DEFAULTS = {"fusion": "rrf"}
 
 
 def compare(current: dict, prior_path: Path) -> None:
@@ -208,9 +213,9 @@ def compare(current: dict, prior_path: Path) -> None:
         return
 
     drift = [
-        (k, prior["config"].get(k), current["config"].get(k))
+        (k, prior["config"].get(k, UNRECORDED_DEFAULTS.get(k)), current["config"].get(k))
         for k in BLOCKING_KEYS
-        if prior["config"].get(k) != current["config"].get(k)
+        if prior["config"].get(k, UNRECORDED_DEFAULTS.get(k)) != current["config"].get(k)
     ]
 
     prior_books = {(b["id"], b.get("sha256")) for b in prior["config"].get("corpus", [])}
@@ -274,6 +279,7 @@ def evaluate(questions: list[dict], args) -> dict:
             retrieve_k=args.retrieve_k,
             use_reranker=args.rerank,
             search=args.search,
+            fusion=args.fusion,
         )
 
         row = {"question": query, "keywords": keywords, "scores": {}}
@@ -344,6 +350,9 @@ def main() -> int:
     parser.add_argument("--search", choices=("hybrid", "dense", "sparse"), default="hybrid",
                         help="hybrid = meaning + keywords (what the app uses), dense = meaning only, "
                              "sparse = keywords only (default: hybrid)")
+    parser.add_argument("--fusion", choices=("dbsf", "rrf"), default="dbsf",
+                        help="How hybrid search merges its two lists: dbsf = by scaled score "
+                             "(what the app uses), rrf = by position (default: dbsf)")
     parser.add_argument("--no-rerank", dest="rerank", action="store_false",
                         help="Skip the reranked variant (faster; retrieval only)")
     parser.add_argument("--output", default=None, help="Write results JSON here")
@@ -383,7 +392,7 @@ def main() -> int:
     ready = [b for b in corpus if b["status"] == "ready"]
     print(f"Corpus: {len(ready)} ready book(s), {config.get('points', '?')} points"
           + (f", filtered to book_id={args.book_id}" if args.book_id else ""))
-    print(f"Search: {args.search}")
+    print(f"Search: {args.search}, merged with {args.fusion}")
     for b in ready:
         print(f"  [{b['id']}] {b['title'][:66]}")
 

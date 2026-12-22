@@ -57,22 +57,17 @@ harness on, and it avoids changing the corpus and the code at the same time.
 - Words the PDF cuts across a line break ("particu‐ larly") are joined back together.
   Reranked hit@1 fell 0.90 to 0.80 because every chunk boundary moved, not because of
   the joined words: with the old boundaries kept, the scores matched exactly
-
-### Search fixes
-
-One at a time, with an evaluation run after each, compared with that baseline.
-
-1. **Make hybrid search give the same results on every run.** The two searches are
-   merged by position, so chunks often tie and come back in no fixed order. Try
-   merging by score instead, and keep it only if it does as well after the reranker.
+- Hybrid search gives the same results on every run: the two lists are merged by
+  scaled score (DBSF) instead of by position (RRF), which tied often. Scores after the
+  reranker are unchanged; `--fusion rrf` still measures the old merge
 
 ### Answer fixes
 
-2. **Build citations from the retrieved chunks.** The language model writes the
+1. **Build citations from the retrieved chunks.** The language model writes the
    page numbers itself today, so it can get them wrong.
-3. **Make cached content belong to one book**, so a new book can't be served a
+2. **Make cached content belong to one book**, so a new book can't be served a
    deleted book's content.
-4. **Measure the query rewrite.** The app rewrites each question before searching,
+3. **Measure the query rewrite.** The app rewrites each question before searching,
    and the evaluation doesn't.
 
 ### Smaller fixes

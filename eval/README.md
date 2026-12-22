@@ -42,6 +42,7 @@ Two known caveats on the historical numbers:
 ```
 python eval/evaluate.py --questions eval/questions.json --debug
 python eval/evaluate.py --search dense
+python eval/evaluate.py --fusion rrf
 python eval/evaluate.py --output eval/results/baseline.json
 python eval/evaluate.py --compare eval/results/baseline.json
 ```
@@ -61,9 +62,12 @@ The gap between them is the cross-encoder's contribution. The archived harness
 had no reranker and could not measure it.
 
 `--search` picks how the 12 chunks are found: `dense` (meaning only), `sparse`
-(BM25 keywords only) or `hybrid` (both merged with RRF, the default and what the
-app uses). The mode is saved in the result file, and `--compare` warns when two
-runs used different modes.
+(BM25 keywords only) or `hybrid` (both, the default and what the app uses).
+`--fusion` picks how `hybrid` merges the two lists: `dbsf` (scaled scores, the
+default and what the app uses) or `rrf` (positions; it ties often, so its order
+can change between identical runs). Both are saved in the result file, and
+`--compare` warns when two runs differ. Files from before `--fusion` existed are
+treated as `rrf`, which is what they used.
 
 Queries embed through `services.embedder`, so changes there — the query
 prefix, for one — show up in the numbers without touching this

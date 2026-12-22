@@ -21,7 +21,7 @@ question set.
 |---|---|
 | API | FastAPI + Uvicorn |
 | Persistence | SQLite via SQLModel |
-| Vector store | Qdrant (server mode): meaning and keyword search, merged with RRF |
+| Vector store | Qdrant (server mode): meaning and keyword search, merged with DBSF |
 | Embeddings | `Snowflake/snowflake-arctic-embed-l` (sentence-transformers) |
 | Keyword search | `Qdrant/bm25` word lists (fastembed) |
 | Reranker | `cross-encoder/ms-marco-MiniLM-L-6-v2` |
@@ -47,7 +47,8 @@ without touching its chapters, topics or quizzes.
 
 `embed -> hybrid search(top_k=12) -> cross-encoder rerank(top_k=5) -> generate`,
 with an LLM query-rewriting step ahead of retrieval. Hybrid search runs a
-meaning search and a keyword search and merges the two lists with RRF.
+meaning search and a keyword search and merges the two lists with DBSF: each
+list's scores are scaled to the same range and added.
 
 ### API surface
 
@@ -84,7 +85,8 @@ Two variants are measured on every run:
 
 The gap between them is the cross-encoder's contribution. `--search` picks the
 search: `dense` (meaning only), `sparse` (keywords only) or `hybrid` (both, the
-default and what the app uses).
+default and what the app uses). `--fusion` picks how `hybrid` merges the two
+lists: `dbsf` (by scaled score, the default) or `rrf` (by position).
 
 ### It refuses to compare across drift
 
@@ -100,6 +102,7 @@ across two different systems is not attributable to anything.**
 ```bash
 python eval/evaluate.py --questions eval/questions.json --debug
 python eval/evaluate.py --search dense
+python eval/evaluate.py --fusion rrf
 python eval/evaluate.py --output eval/results/baseline.json
 python eval/evaluate.py --compare eval/results/baseline-2026-12-20.json
 ```
@@ -110,11 +113,11 @@ Requires Qdrant reachable at `QDRANT_URL` and at least one book with
 ### Current scores
 
 20 questions against 290 chunks of *Data Science from Scratch*, with hybrid
-search, from `eval/results/2026-12-22-C5.json`:
+search, from `eval/results/2026-12-22-C6.json`:
 
 | Variant | hit@1 | hit@3 | hit@5 | MRR |
 |---|---|---|---|---|
-| retrieval | 0.85 | 0.90 | 0.90 | 0.875 |
+| retrieval | 0.85 | 0.90 | 0.95 | 0.887 |
 | reranked | 0.80 | 0.95 | 0.95 | 0.875 |
 
 By `--search` mode:
@@ -123,7 +126,7 @@ By `--search` mode:
 |---|---|---|
 | dense (meaning) | 0.80 / 0.85 / 0.90 / 0.835 | 0.80 / 0.95 / 0.95 / 0.875 |
 | sparse (keywords) | 0.60 / 0.90 / 0.95 / 0.743 | 0.75 / 0.95 / 0.95 / 0.842 |
-| hybrid (both) | 0.85 / 0.90 / 0.90 / 0.875 | 0.80 / 0.95 / 0.95 / 0.875 |
+| hybrid (both) | 0.85 / 0.90 / 0.95 / 0.887 | 0.80 / 0.95 / 0.95 / 0.875 |
 
 The contents and index pages are not indexed: they list terms word for word, so
 they took a quarter of the search results while explaining nothing.
@@ -136,9 +139,11 @@ now starts and ends somewhere else, and that moved the right chunk from 1st to
 2nd on two questions. Moving chunk boundaries alone can shift a score by 0.10, so
 20 questions can't tell a small real change from luck.
 
-Hybrid search alone can differ between two identical runs: hit@1 0.80 or 0.85,
-MRR 0.850 or 0.875. RRF often gives two chunks exactly the same score, and Qdrant
-returns tied chunks in no fixed order. The reranked scores don't change.
+Hybrid search gives the same results on every run. It used to merge with RRF,
+which scores by position: 1st in one list and 2nd in the other ties with 2nd and
+1st, and Qdrant returns tied chunks in no fixed order, so hybrid search alone
+moved between hit@1 0.80 and 0.85 on identical runs. DBSF merges by scaled score,
+which rarely ties. It did no worse after the reranker (0.80 / 0.875 with either).
 
 Before the search fixes (`eval/results/baseline-2026-12-20.json`):
 

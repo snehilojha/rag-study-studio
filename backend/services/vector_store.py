@@ -19,6 +19,12 @@ COLLECTION_NAME = "book_chunks"
 PREFETCH_MULTIPLIER = 2
 KEYWORD_MODEL = "Qdrant/bm25"
 SEARCH_MODES = ("hybrid", "dense", "sparse")
+# How the meaning and keyword lists are merged into one. "rrf" scores by position,
+# so chunks often tie and Qdrant returns ties in no fixed order. "dbsf" scales each
+# list's scores and adds them; those rarely tie, so a question gets the same results
+# on every run.
+FUSIONS = {"rrf": qdrant_models.Fusion.RRF, "dbsf": qdrant_models.Fusion.DBSF}
+DEFAULT_FUSION = "dbsf"
 
 _CHUNK_ID_NAMESPACE = uuid.uuid5(uuid.NAMESPACE_URL, "rag_powered_study_tool/book_chunks")
 
@@ -184,9 +190,10 @@ def search_chunks(
     book_id: Optional[int] = None,
     top_k: Optional[int] = None,
     mode: str = "hybrid",
+    fusion: str = DEFAULT_FUSION,
 ) -> List[dict]:
     """
-    Hybrid search: dense (cosine) + sparse (BM25) with RRF fusion.
+    Hybrid search: dense (cosine) + sparse (BM25), merged by `fusion`.
     Filters by book_id if provided.
 
     Args:
@@ -195,6 +202,7 @@ def search_chunks(
         book_id: If set, restrict results to this book.
         top_k: Number of results. Defaults to settings.RAG_TOP_K.
         mode: "hybrid" (both), "dense" (meaning only) or "sparse" (keywords only).
+        fusion: how the two lists are merged, "dbsf" (by scaled score) or "rrf" (by position).
 
     Returns:
         List of payload dicts, ordered by relevance score descending.
@@ -202,6 +210,8 @@ def search_chunks(
     """
     if mode not in SEARCH_MODES:
         raise ValueError(f"mode must be one of {SEARCH_MODES}, got {mode!r}")
+    if fusion not in FUSIONS:
+        raise ValueError(f"fusion must be one of {tuple(FUSIONS)}, got {fusion!r}")
 
     client = _get_client()
     k = top_k or settings.RAG_TOP_K
@@ -234,7 +244,7 @@ def search_chunks(
     results = client.query_points(
         collection_name=COLLECTION_NAME,
         prefetch=legs[mode],
-        query=qdrant_models.FusionQuery(fusion=qdrant_models.Fusion.RRF),
+        query=qdrant_models.FusionQuery(fusion=FUSIONS[fusion]),
         limit=k,
         query_filter=payload_filter,
         with_payload=True,
