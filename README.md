@@ -112,6 +112,7 @@ across two different systems is not attributable to anything.**
 python eval/evaluate.py --questions eval/questions.json --debug
 python eval/evaluate.py --search dense
 python eval/evaluate.py --fusion rrf
+python eval/evaluate.py --rewrite
 python eval/evaluate.py --output eval/results/baseline.json
 python eval/evaluate.py --compare eval/results/baseline-2026-12-20.json
 ```
@@ -153,6 +154,17 @@ which scores by position: 1st in one list and 2nd in the other ties with 2nd and
 1st, and Qdrant returns tied chunks in no fixed order, so hybrid search alone
 moved between hit@1 0.80 and 0.85 on identical runs. DBSF merges by scaled score,
 which rarely ties. It did no worse after the reranker (0.80 / 0.875 with either).
+
+The app rewrites each question with the LLM before searching; `--rewrite`
+measures that (`eval/results/2026-12-27-D3-rewrite.json`). On these 20
+questions it costs a little: reranked hit@1 0.80 to 0.75 and MRR 0.875 to
+0.829, losing two questions and gaining one. The rewrite adds generic words
+("Definition of betweenness centrality in network analysis"), which pulled the
+chapter's opening page above the passage about the term itself. Five more
+rewrites of every question gave identical scores, so this isn't luck in the
+wording. Each rewrite takes about 1.3 seconds (median of 100 calls). The eval
+questions all stand on their own, so this doesn't measure the rewrite's main
+job: turning a follow-up like "how does it work?" into a full question.
 
 Before the search fixes (`eval/results/baseline-2026-12-20.json`):
 

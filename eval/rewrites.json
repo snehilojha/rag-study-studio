@@ -1,0 +1,24 @@
+{
+  "openai:gpt-4o-mini:803dafa98174": {
+    "How does gradient descent minimize a function?": "Mechanism of gradient descent in minimizing a function.",
+    "What is Overfitting?": "Definition and explanation of overfitting in machine learning.",
+    "What is statistical hypothesis testing?": "Definition and explanation of statistical hypothesis testing.",
+    "explain the k-nearest neighbors?": "Explanation of the k-nearest neighbors algorithm in machine learning.",
+    "What is naive bayes?": "Definition and explanation of Naive Bayes in statistics and machine learning.",
+    "Define Decision trees and their use case?": "Definition of decision trees and their applications in data analysis.",
+    "How to create desicion tree?": "Methods for creating a decision tree in data analysis.",
+    "What is Random forests?": "Definition and explanation of Random Forests in machine learning.",
+    "Explain Neural network?": "Definition and explanation of neural networks in machine learning.",
+    "Define clustering?": "Definition of clustering in data analysis and machine learning.",
+    "Define Natural language processing?": "Definition of Natural Language Processing in computational linguistics.",
+    "Define latent dirichlet analysis?": "Definition of latent Dirichlet allocation in statistical modeling and topic modeling.",
+    "what is network analysis?": "Definition and overview of network analysis in the context of data science and social network theory.",
+    "Define degree centrality?": "Definition of degree centrality in network analysis.",
+    "Define betweenness centrality?": "Definition of betweenness centrality in network analysis.",
+    "Define eigenvector centrality?": "Definition of eigenvector centrality in network analysis.",
+    "What are recommended ways to avoid overfitting in decision trees?": "Recommended techniques to prevent overfitting in decision trees.",
+    "what is linear regression?": "Definition and explanation of linear regression in statistics.",
+    "Define collaborative filtering?": "Definition of collaborative filtering in recommendation systems.",
+    "Define logistic regression?": "Definition of logistic regression in statistical modeling."
+  }
+}

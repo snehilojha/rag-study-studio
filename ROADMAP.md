@@ -68,11 +68,11 @@ harness on, and it avoids changing the corpus and the code at the same time.
 - Deleting a book clears its cached lessons, so a book uploaded after it can't be
   shown them. SQLite gives the new book the same IDs, and the cache was keyed by
   topic ID alone. Re-indexing a book clears its cache too
-
-### Answer fixes
-
-1. **Measure the query rewrite.** The app rewrites each question before searching,
-   and the evaluation doesn't.
+- The evaluation can search the way the app does: `--rewrite` rewrites each
+  question first and saves the rewrites so reruns match. On the 20 questions the
+  rewrite costs a little (reranked hit@1 0.80 to 0.75, MRR 0.875 to 0.829) and
+  adds about 1.3 seconds per question. Follow-up questions, its main job, aren't
+  in the question set yet
 
 ### Smaller fixes
 

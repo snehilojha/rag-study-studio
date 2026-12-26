@@ -15,6 +15,7 @@ They are tracked here.
 | Path | What it is | State |
 |---|---|---|
 | `questions.json` | 20 questions with hand-annotated relevance keywords | Ready to use |
+| `rewrites.json` | The LLM's rewrite of each question, saved by `--rewrite` | Made by the harness |
 | `EXPERIMENTS.md` | Prior experiment log — chunk size and overlap sweeps | Historical |
 | `results/rag_assistant_baseline.json` | Baseline metrics from the FAISS stack | Historical |
 | `results/overlap_comparison.json` | Raw overlap sweep output | Historical |
@@ -43,13 +44,14 @@ Two known caveats on the historical numbers:
 python eval/evaluate.py --questions eval/questions.json --debug
 python eval/evaluate.py --search dense
 python eval/evaluate.py --fusion rrf
+python eval/evaluate.py --rewrite
 python eval/evaluate.py --output eval/results/baseline.json
 python eval/evaluate.py --compare eval/results/baseline.json
 ```
 
 Requires Qdrant reachable at `QDRANT_URL` and at least one book with
-`status=ready`. It scores retrieval only and never calls an LLM, so it runs even
-while the generation path is broken.
+`status=ready`. It scores retrieval only and never calls an LLM unless
+`--rewrite` is given, so it runs even while the generation path is broken.
 
 Two variants are measured on every run:
 
@@ -68,6 +70,21 @@ default and what the app uses) or `rrf` (positions; it ties often, so its order
 can change between identical runs). Both are saved in the result file, and
 `--compare` warns when two runs differ. Files from before `--fusion` existed are
 treated as `rrf`, which is what they used.
+
+`--rewrite` searches the way the app does. The app rewrites each question with
+the LLM before searching ("Define degree centrality?" becomes "Definition of
+degree centrality in network analysis."), and the reranker scores against that
+rewrite too. Without the flag, the eval searches with the question as written.
+Relevance is still judged by the question's keywords, so the two runs differ
+only in what was searched for.
+
+The LLM can word the same question differently on each call, so the first
+`--rewrite` run saves its rewrites in `rewrites.json` and later runs reuse them:
+they cost nothing and search the same text. Saved rewrites are filed under the
+provider, the model and a hash of the rewrite prompt and code, so changing any
+of those makes fresh ones. The result file records that name as `rewrite`, and
+`--compare` warns when two runs differ in it. The eval rewrites without topic
+context, like a question asked across the whole book.
 
 Queries embed through `services.embedder`, so changes there — the query
 prefix, for one — show up in the numbers without touching this

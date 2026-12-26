@@ -12,6 +12,11 @@ Two variants are measured on every run:
 The delta between them is what the cross-encoder buys. The old FAISS harness
 had no reranker and could not measure this.
 
+The app rewrites each question with the LLM before searching. By default the
+eval searches with the question as written; --rewrite runs the app's rewrite
+step first, so the two can be compared. Rewrites are saved in rewrites.json and
+reused, because the LLM can word the same question differently each time.
+
 Relevance is keyword presence, not human grading -- cheap enough to run on every
 change, which is the whole point. A chunk counts as relevant when at least
 MATCH_THRESHOLD of the question's keyword roots appear in its text.
@@ -28,6 +33,7 @@ Usage:
     python eval/evaluate.py --questions eval/questions.json
     python eval/evaluate.py --questions eval/questions.json --debug
     python eval/evaluate.py --questions eval/questions.json --search dense
+    python eval/evaluate.py --questions eval/questions.json --rewrite
     python eval/evaluate.py --questions eval/questions.json --book-id 1
     python eval/evaluate.py --questions eval/questions.json --output eval/results/baseline.json
     python eval/evaluate.py --questions eval/questions.json --compare eval/results/baseline.json
@@ -46,6 +52,8 @@ from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 BACKEND_DIR = REPO_ROOT / "backend"
+# Rewrites made by --rewrite, kept so reruns are free and search the same text.
+REWRITES_PATH = REPO_ROOT / "eval" / "rewrites.json"
 
 # Relevance thresholds -- carried over from the archived harness.
 # 0.67 == at least 2 of 3 keywords. Strict AND-matching was too brittle: one
@@ -126,6 +134,47 @@ def retrieve_variants(
     return out
 
 
+# Query rewrite -- the app's step before search, run on demand
+def rewrite_setup() -> str:
+    """Name the app's current rewrite step: provider, model, and a hash of its prompt and code.
+
+    Saved rewrites are only reused under the same name, so changing the prompt,
+    the model or _rewrite_query() (its temperature, say) makes fresh ones.
+    """
+    import inspect
+    from config import settings
+    from prompts.query_rewrite import QUERY_REWRITE_SYSTEM, query_rewrite_user
+    from services.qa_service import _rewrite_query
+
+    text = QUERY_REWRITE_SYSTEM + query_rewrite_user("{question}") + inspect.getsource(_rewrite_query)
+    digest = hashlib.sha256(text.replace("\r\n", "\n").encode("utf-8")).hexdigest()[:12]
+    return f"{settings.LLM_PROVIDER}:{settings.LLM_MODEL}:{digest}"
+
+
+def load_rewrites(questions: list[dict], setup: str) -> dict[str, str]:
+    """{question: rewritten query}, reusing saved rewrites for this setup and saving new ones.
+
+    The LLM can word the same question differently on each call. Rewriting once
+    and reusing it keeps reruns comparable: only the code being tested changes.
+    """
+    from services.qa_service import _rewrite_query
+
+    saved = json.loads(REWRITES_PATH.read_text(encoding="utf-8")) if REWRITES_PATH.exists() else {}
+    mine = saved.setdefault(setup, {})
+    new = [item["question"] for item in questions if item["question"] not in mine]
+    for question in new:
+        mine[question] = _rewrite_query(question)
+    if new:
+        REWRITES_PATH.write_text(json.dumps(saved, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+
+    rewrites = {item["question"]: mine[item["question"]] for item in questions}
+    unchanged = sum(1 for q, r in rewrites.items() if r == q)
+    print(f"Rewrites: {len(rewrites) - len(new)} reused, {len(new)} new"
+          + (f", {unchanged} left as written (rewrite failed)" if unchanged else "")
+          + f"  [{setup}]")
+    return rewrites
+
+
 # Provenance -- a result file nobody can misread later
 def file_hash(path: str) -> str | None:
     p = Path(path)
@@ -151,6 +200,7 @@ def collect_config(args) -> dict:
         "retrieve_k": args.retrieve_k,
         "search_mode": args.search,
         "fusion": args.fusion,
+        "rewrite": rewrite_setup() if args.rewrite else None,
         "book_id_filter": args.book_id,
         "match_threshold": MATCH_THRESHOLD,
         "min_root_len": MIN_ROOT_LEN,
@@ -194,11 +244,11 @@ BLOCKING_KEYS = (
     "embedding_model", "chunk_size", "chunk_overlap",
     "top_k", "book_id_filter", "match_threshold", "min_root_len",
     "device", "reranker_model", "retrieve_k","prefetch_per_leg", "query_prefix",
-    "search_mode", "keyword_model", "fusion",
+    "search_mode", "keyword_model", "fusion", "rewrite",
 )
 
 # Settings older result files don't record, with the value those runs used.
-UNRECORDED_DEFAULTS = {"fusion": "rrf"}
+UNRECORDED_DEFAULTS = {"fusion": "rrf", "rewrite": None}
 
 
 def compare(current: dict, prior_path: Path) -> None:
@@ -256,7 +306,7 @@ def compare(current: dict, prior_path: Path) -> None:
 
 
 # RUN
-def evaluate(questions: list[dict], args) -> dict:
+def evaluate(questions: list[dict], args, rewrites: dict[str, str] | None = None) -> dict:
     variants = list(VARIANTS) if args.rerank else ["retrieval"]
     totals = {v: {m: [] for m in METRICS} for v in variants}
     per_question = []
@@ -271,9 +321,10 @@ def evaluate(questions: list[dict], args) -> dict:
     for i, item in enumerate(questions, start=1):
         query = item["question"]
         keywords = item["keywords"]
+        searched = rewrites[query] if rewrites else query
 
         results = retrieve_variants(
-            query,
+            searched,
             book_id=args.book_id,
             top_k=args.top_k,
             retrieve_k=args.retrieve_k,
@@ -283,6 +334,8 @@ def evaluate(questions: list[dict], args) -> dict:
         )
 
         row = {"question": query, "keywords": keywords, "scores": {}}
+        if rewrites:
+            row["searched_for"] = searched
         for v in variants:
             s = score(results[v], keywords)
             row["scores"][v] = s
@@ -297,6 +350,8 @@ def evaluate(questions: list[dict], args) -> dict:
                 s = row["scores"][v]
                 line += f"{('hit' if s['hit@1'] else '-'):<12}{('hit' if s['hit@5'] else '-'):<12}"
             print(f"{line}{query[:50]}")
+            if rewrites:
+                print(f"      searched for: {searched[:90]}")
 
             missed_everywhere = all(row["scores"][v]["hit@5"] == 0.0 for v in variants)
             if missed_everywhere:
@@ -353,6 +408,9 @@ def main() -> int:
     parser.add_argument("--fusion", choices=("dbsf", "rrf"), default="dbsf",
                         help="How hybrid search merges its two lists: dbsf = by scaled score "
                              "(what the app uses), rrf = by position (default: dbsf)")
+    parser.add_argument("--rewrite", action="store_true",
+                        help="Rewrite each question with the app's LLM rewrite step before searching, "
+                             "as the app does. Rewrites are saved in eval/rewrites.json and reused")
     parser.add_argument("--no-rerank", dest="rerank", action="store_false",
                         help="Skip the reranked variant (faster; retrieval only)")
     parser.add_argument("--output", default=None, help="Write results JSON here")
@@ -392,7 +450,8 @@ def main() -> int:
     ready = [b for b in corpus if b["status"] == "ready"]
     print(f"Corpus: {len(ready)} ready book(s), {config.get('points', '?')} points"
           + (f", filtered to book_id={args.book_id}" if args.book_id else ""))
-    print(f"Search: {args.search}, merged with {args.fusion}")
+    print(f"Search: {args.search}, merged with {args.fusion}"
+          + (", questions rewritten first" if args.rewrite else ""))
     for b in ready:
         print(f"  [{b['id']}] {b['title'][:66]}")
 
@@ -400,7 +459,8 @@ def main() -> int:
         print("\nerror: no books with status=ready -- ingest something first.", file=sys.stderr)
         return 1
 
-    result = evaluate(questions, args)
+    rewrites = load_rewrites(questions, config["rewrite"]) if args.rewrite else None
+    result = evaluate(questions, args, rewrites)
     result = {
         "run_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
         "config": config,
