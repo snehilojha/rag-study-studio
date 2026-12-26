@@ -26,9 +26,9 @@ TOP_K = 6
 # Helpers
 # ---------------------------------------------------------------------------
 
-def _cache_key(content_type: str, topic_id: int) -> str:
+def _cache_key(content_type: str, book_id: int, topic_id: int) -> str:
     """Build a deterministic cache key for a topic's generated content."""
-    return f"{content_type}:topic_{topic_id}"
+    return f"{content_type}:book_{book_id}:topic_{topic_id}"
 
 
 def _parse_json(raw: str) -> dict | list:
@@ -77,13 +77,13 @@ def get_theory(topic_id: int, session: Session) -> dict:
     Returns:
         Parsed JSON dict with keys: explanation, key_points, definitions.
     """
-    key = _cache_key("theory", topic_id)
+    topic, book_id = _get_topic_with_book(topic_id, session)
+    key = _cache_key("theory", book_id, topic_id)
     cached = get_cache(key)
     if cached:
         logger.info("Cache hit: %s", key)
         return json.loads(cached)
 
-    topic, book_id = _get_topic_with_book(topic_id, session)
     chunks = _retrieve_chunks(topic, book_id)
 
     llm = get_llm_client()
@@ -99,7 +99,7 @@ def get_theory(topic_id: int, session: Session) -> dict:
         logger.error("Failed to parse theory response for topic %d: %s", topic_id, e)
         raise RuntimeError(f"LLM returned invalid JSON for theory: {e}") from e
 
-    set_cache(key, json.dumps(result))
+    set_cache(key, json.dumps(result), book_id=book_id)
     return result
 
 
@@ -116,13 +116,13 @@ def get_practical(topic_id: int, session: Session) -> dict:
     Returns:
         Parsed JSON dict with keys: overview, examples, tips.
     """
-    key = _cache_key("practical", topic_id)
+    topic, book_id = _get_topic_with_book(topic_id, session)
+    key = _cache_key("practical", book_id, topic_id)
     cached = get_cache(key)
     if cached:
         logger.info("Cache hit: %s", key)
         return json.loads(cached)
 
-    topic, book_id = _get_topic_with_book(topic_id, session)
     chunks = _retrieve_chunks(topic, book_id)
 
     llm = get_llm_client()
@@ -138,7 +138,7 @@ def get_practical(topic_id: int, session: Session) -> dict:
         logger.error("Failed to parse practical response for topic %d: %s", topic_id, e)
         raise RuntimeError(f"LLM returned invalid JSON for practical: {e}") from e
 
-    set_cache(key, json.dumps(result))
+    set_cache(key, json.dumps(result), book_id=book_id)
     return result
 
 
@@ -158,13 +158,12 @@ def get_connections(topic_id: int, session: Session) -> list:
         source_topic, source_topic_id, target_topic, target_topic_id,
         relationship, valid, reason.
     """
-    key = _cache_key("connections", topic_id)
+    topic, book_id = _get_topic_with_book(topic_id, session)
+    key = _cache_key("connections", book_id, topic_id)
     cached = get_cache(key)
     if cached:
         logger.info("Cache hit: %s", key)
         return json.loads(cached)
-
-    topic, book_id = _get_topic_with_book(topic_id, session)
 
     candidate_topics = _extract_candidate_topics(topic, session)
 
@@ -241,7 +240,7 @@ def get_connections(topic_id: int, session: Session) -> list:
 
     session.commit()
 
-    set_cache(key, json.dumps(enriched))
+    set_cache(key, json.dumps(enriched), book_id=book_id)
     return enriched
 
 

@@ -99,6 +99,7 @@ def cmd_list(session: Session) -> int:
 
 
 def cmd_delete(session: Session, book_id: int) -> int:
+    from services.cache import clear_book_cache
     from services.vector_store import delete_book_chunks
 
     book = session.get(Book, book_id)
@@ -107,6 +108,7 @@ def cmd_delete(session: Session, book_id: int) -> int:
         return 1
 
     delete_book_chunks(book_id)  # vectors first — a failure here aborts
+    clear_book_cache(book_id)    # a later book can get the same IDs
     path = Path(book.file_path) if book.file_path else None
     if path and path.exists():
         path.unlink()
@@ -117,6 +119,7 @@ def cmd_delete(session: Session, book_id: int) -> int:
 
 
 def cmd_reindex(session: Session, book_id: int) -> int:
+    from services.cache import clear_book_cache
     from services.ingest_service import index_chapters
     from services.vector_store import create_collection, delete_book_chunks
 
@@ -132,11 +135,13 @@ def cmd_reindex(session: Session, book_id: int) -> int:
     create_collection()          # nothing to clear if it doesn't exist yet
     delete_book_chunks(book_id)  # clear the old chunks so none are left behind
     count = index_chapters(book, chapters, progress=_progress)
+    clear_book_cache(book_id)    # cached content was written from the old chunks
     print(f"\nRe-indexed book {book_id}: {count} chunks from {len(chapters)} chapters")
     return 0
 
 
 def cmd_reset(session: Session) -> int:
+    from services.cache import clear_all_cache
     from services.vector_store import COLLECTION_NAME, _get_client
 
     books = session.exec(select(Book)).all()
@@ -153,6 +158,7 @@ def cmd_reset(session: Session) -> int:
 
     for pdf in settings.UPLOAD_DIR.glob("*.pdf"):
         pdf.unlink()
+    clear_all_cache()
 
     print(f"Reset: {len(books)} book(s) removed, collection dropped, uploads cleared.")
     return 0

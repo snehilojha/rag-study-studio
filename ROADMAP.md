@@ -21,6 +21,7 @@ change to the code made either of them better or worse.
 | 1 | Fix what's already here | **In progress** |
 | 2 | Build the full evaluation harness | Next |
 | 3 | Parallel ingestion | After that, if it turns out to be needed |
+| Feature | Study across all your books at once | Planned, not scheduled yet |
 | Later | A live corpus: Federal Register, then arXiv | Deferred, not cancelled |
 
 The corpus stays the book through stages 1 to 3. It is an easier test than
@@ -64,12 +65,13 @@ harness on, and it avoids changing the corpus and the code at the same time.
   chunks by number; the code fills in the chapter, book and the page the quote is on,
   shown as the printed page number. On the 20 questions: chapter right 0/44 to 30/30,
   quote on the PDF page cited 21/44 to 30/30
+- Deleting a book clears its cached lessons, so a book uploaded after it can't be
+  shown them. SQLite gives the new book the same IDs, and the cache was keyed by
+  topic ID alone. Re-indexing a book clears its cache too
 
 ### Answer fixes
 
-1. **Make cached content belong to one book**, so a new book can't be served a
-   deleted book's content.
-2. **Measure the query rewrite.** The app rewrites each question before searching,
+1. **Measure the query rewrite.** The app rewrites each question before searching,
    and the evaluation doesn't.
 
 ### Smaller fixes
@@ -133,6 +135,35 @@ settings, so parts can be written in any order without creating duplicates.
 
 **Done when** a parallel run stores exactly the same chunks as a normal one, gets
 the same evaluation scores, and is measurably faster.
+
+---
+
+## Feature: study across all your books
+
+The original idea behind the app: upload several books on one subject, say five
+data science books, and ask questions across all of them. Gradient descent is the
+same concept in every book, so one answer can draw on the best passages from each,
+with each book's own wording, examples and code.
+
+Part of it already works:
+
+- Search can cover every book: `book_id` is optional, and without it Qdrant
+  searches all chunks
+- Each citation records which book it came from
+
+What's missing:
+
+- An "all books" choice in the Q&A tab. Today the app always sends the open book's ID
+- The book's title next to each page number, since "p. 94" means nothing without it
+- Lessons and practice built from all books, not only the topic's own book. Topics
+  belong to one book, so this needs a way to find the same concept in the others,
+  for example by searching all books for the topic's title
+- A measurement: do more books give better answers, or do near-identical passages
+  from five books crowd each other out of the top 5? The evaluation harness can
+  answer that by running the same questions on one book and on several
+
+**Done when** a question can be asked across all books, each citation names its
+book, and the harness shows whether adding books helped.
 
 ---
 

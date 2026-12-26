@@ -12,6 +12,7 @@ from config import settings
 from database import get_session
 from models import Book, BookStatus
 from services.ingest_service import ingest_book
+from services.cache import clear_book_cache
 from services.vector_store import delete_book_chunks
 
 logger = logging.getLogger(__name__)
@@ -103,6 +104,8 @@ def delete_book(book_id: int, session: Session = Depends(get_session)) -> None:
     """
     Delete a book and all associated data:
       - Qdrant chunks (delete_book_chunks)
+      - Cached study content (clear_book_cache), since a later book can get the
+        same IDs
       - Chapter records (cascades via DB relationship)
       - Book record
     """
@@ -123,6 +126,8 @@ def delete_book(book_id: int, session: Session = Depends(get_session)) -> None:
             detail=f"Could not remove this book's vectors, so nothing was deleted. "
                    f"Check the vector store and retry. ({exc})",
         )
+
+    clear_book_cache(book_id)
 
     # Remove PDF from disk
     file_path = Path(book.file_path)
