@@ -117,6 +117,7 @@ def upsert_chunks(
     vectors: List[List[float]],
     page_numbers: List[int],
     chunk_indices: List[int],
+    page_starts: Optional[List[List[dict]]] = None,
     chunk_type: str = "chapter",
     chunk_size: Optional[int] = None,
     chunk_overlap: Optional[int] = None,
@@ -127,8 +128,8 @@ def upsert_chunks(
     Each point stores:
       - dense vector (from embedder)
       - sparse vector (BM25 word list from keyword_vectors; Qdrant adds IDF)
-      - payload: text, book_id, chapter_id, page_number, chunk_index, chunk_type,
-        chunk_size, chunk_overlap
+      - payload: text, book_id, chapter_id, page_number, page_starts, chunk_index,
+        chunk_type, chunk_size, chunk_overlap
 
     Point ids are deterministic (see chunk_point_id), so re-upserting the same
     chunks overwrites them rather than adding duplicates.
@@ -138,8 +139,12 @@ def upsert_chunks(
         chapter_id: DB id of the chapter.
         texts: Raw chunk texts (used for BM25 and stored in payload).
         vectors: Dense embeddings from embed_texts().
-        page_numbers: Approximate page per chunk.
+        page_numbers: Page each chunk starts on.
         chunk_indices: Position of each chunk within its chapter.
+        page_starts: Per chunk, where each page begins in its text, e.g.
+            [{"start": 0, "page": 111, "label": "93"}, {"start": 1532, "page": 112, "label": "94"}].
+            "label" is the number printed on the page. Defaults to one entry for
+            the chunk's first page, labelled with its position.
         chunk_type: "chapter" (Phase 1) or "topic" (Phase 2).
         chunk_size: Tokens per chunk these were cut with. Defaults to settings.CHUNK_SIZE.
         chunk_overlap: Token overlap they were cut with. Defaults to settings.CHUNK_OVERLAP.
@@ -154,8 +159,13 @@ def upsert_chunks(
 
     sparse_vectors = keyword_vectors(texts)
 
+    if page_starts is None:
+        page_starts = [[{"start": 0, "page": page, "label": str(page)}] for page in page_numbers]
+
     points = []
-    for text, vector, sparse, page, idx in zip(texts, vectors, sparse_vectors, page_numbers, chunk_indices):
+    for text, vector, sparse, page, idx, starts in zip(
+        texts, vectors, sparse_vectors, page_numbers, chunk_indices, page_starts
+    ):
         points.append(
             qdrant_models.PointStruct(
                 id=chunk_point_id(book_id, chapter_id, idx, size, overlap),
@@ -168,6 +178,7 @@ def upsert_chunks(
                     "book_id": book_id,
                     "chapter_id": chapter_id,
                     "page_number": page,
+                    "page_starts": starts,
                     "chunk_index": idx,
                     "chunk_type": chunk_type,
                     "chunk_size": size,
@@ -206,7 +217,8 @@ def search_chunks(
 
     Returns:
         List of payload dicts, ordered by relevance score descending.
-        Each dict includes 'text', 'book_id', 'chapter_id', 'page_number', 'score'.
+        Each dict includes 'text', 'book_id', 'chapter_id', 'page_number', 'score',
+        and 'page_starts' (missing on chunks saved before it was added).
     """
     if mode not in SEARCH_MODES:
         raise ValueError(f"mode must be one of {SEARCH_MODES}, got {mode!r}")

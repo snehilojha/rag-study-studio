@@ -38,7 +38,7 @@ function Thread({ messages }: { messages: QAMessage[] }) {
                     {m.response.citations.map((c, ci) => (
                       <div key={ci} style={{ display: 'flex', gap: 9, padding: '6px 10px', background: 'var(--bg)', borderRadius: 'var(--r-sm)' }}>
                         {c.page_number != null && (
-                          <span style={{ fontSize: 10, fontWeight: 600, color: 'var(--blue)', fontFamily: 'DM Mono, monospace', flexShrink: 0 }}>p.{c.page_number}</span>
+                          <span style={{ fontSize: 10, fontWeight: 600, color: 'var(--blue)', fontFamily: 'DM Mono, monospace', flexShrink: 0 }}>p.{c.page_label ?? c.page_number}</span>
                         )}
                         <p style={{ fontSize: 12, color: 'var(--text-2)', lineHeight: 1.55 }}>{c.text}</p>
                       </div>

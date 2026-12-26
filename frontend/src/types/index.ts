@@ -99,7 +99,8 @@ export interface PracticalContent {
 
 export interface Citation {
   text: string;
-  page_number: number | null;
+  page_number: number | null;   // position in the PDF file
+  page_label?: string | null;   // number printed on the page
   chapter_id: number | null;
   book_id: number | null;
 }

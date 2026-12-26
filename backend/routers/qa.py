@@ -29,7 +29,8 @@ class QuestionRequest(BaseModel):
 class Citation(BaseModel):
     """A citation referencing a specific chunk in the book."""
     text: str
-    page_number: Optional[int] = None
+    page_number: Optional[int] = None  # position in the PDF file
+    page_label: Optional[str] = None   # number printed on the page
     chapter_id: Optional[int] = None
     book_id: Optional[int] = None
 
@@ -64,7 +65,7 @@ def ask(
     Returns:
       - **answer**: The generated answer with inline citations.
       - **citations**: A list of citation objects with text, page_number,
-        chapter_id, and book_id.
+        page_label, chapter_id, and book_id.
     """
     if not body.question.strip():
         raise HTTPException(

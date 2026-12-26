@@ -18,7 +18,7 @@ from sqlmodel import Session
 from models import Book, BookStatus, Chapter, Topic
 from services.chunker import chunk_pages
 from services.embedder import embed_texts
-from services.pdf_extractor import extract_pages, extract_structure
+from services.pdf_extractor import extract_pages, extract_structure, page_labels
 from services.vector_store import create_collection, upsert_chunks
 
 logger = logging.getLogger(__name__)
@@ -57,6 +57,7 @@ def index_chapters(
             logger.debug("book_id=%d chapter %d: no text, skipping.", book.id, i)
             continue
 
+        labels = page_labels(book.file_path, chapter.start_page, chapter.end_page)
         texts = [c.text for c in chunks]
         upsert_chunks(
             book_id=book.id,
@@ -65,6 +66,10 @@ def index_chapters(
             vectors=embed_texts(texts),
             page_numbers=[c.page_number for c in chunks],
             chunk_indices=[c.chunk_index for c in chunks],
+            page_starts=[
+                [{"start": at, "page": page, "label": labels.get(page, str(page))} for at, page in c.page_starts]
+                for c in chunks
+            ],
         )
         chunk_total += len(chunks)
 

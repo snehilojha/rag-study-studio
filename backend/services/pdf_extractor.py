@@ -244,6 +244,27 @@ def extract_text_for_pages(file_path: str, start_page: int, end_page: int) -> st
     return "\n".join(text for _, text in extract_pages(file_path, start_page, end_page)).strip()
 
 
+def page_labels(file_path: str, start_page: int, end_page: int) -> dict[int, str]:
+    """Return {page_number: printed page number} for an inclusive, 1-based page range.
+
+    Page numbers in this app are positions in the PDF file. Many PDFs also store
+    the number printed on each page (this book's 111th page is printed "93"),
+    which is the one a reader looks for. A page with no stored label gets its
+    position instead.
+    """
+    try:
+        doc = fitz.open(file_path)
+        try:
+            first = max(1, start_page)
+            last = min(end_page, doc.page_count)
+            return {n: doc[n - 1].get_label() or str(n) for n in range(first, last + 1)}
+        finally:
+            doc.close()
+    except Exception:
+        logger.warning("Could not read page labels from %s; using page positions.", file_path, exc_info=True)
+        return {n: str(n) for n in range(start_page, end_page + 1)}
+
+
 def _pages_pdfplumber(file_path: str, start_page: int, end_page: int) -> list[tuple[int, str]]:
     """Text-only fallback. pdfplumber is not used for structure."""
     with pdfplumber.open(file_path) as pdf:

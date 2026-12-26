@@ -36,6 +36,8 @@ question set.
 3. **Chunk.** Token-accurate chunking through the embedding model's own
    tokenizer (500 tokens, 50 overlap), with a parallel token-to-page map so
    every chunk records the page it actually started on rather than an estimate.
+   Most chunks run onto a second page, so each one also records where every
+   page begins inside it, with the number printed on that page.
 4. **Embed and upsert.** Each chunk gets a meaning vector and a BM25 word list,
    saved into a single Qdrant collection (`book_chunks`) with a `book_id`
    payload filter for per-book isolation.
@@ -49,6 +51,13 @@ without touching its chapters, topics or quizzes.
 with an LLM query-rewriting step ahead of retrieval. Hybrid search runs a
 meaning search and a keyword search and merges the two lists with DBSF: each
 list's scores are scaled to the same range and added.
+
+Citations are built from the chunks, not written by the model. The model sees
+the 5 chunks numbered [1] to [5], with no page numbers, cites them by number and
+copies one sentence from each as a quote. The code then fills in each citation
+from the chunk itself: its chapter and book, and the page the quote is on, shown
+as the number printed on that page ("p. 94", not the PDF's 112th page). A quote
+that isn't really in its chunk is replaced by the chunk's opening.
 
 ### API surface
 

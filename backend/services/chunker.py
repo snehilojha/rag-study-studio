@@ -8,6 +8,8 @@ map, then a window slides across it. Two consequences:
   - Every chunk records the page it actually started on, because the map is
     consulted at the window's start index. The previous implementation
     incremented a counter per chunk, which made every citation fiction.
+  - It also records where each later page begins inside its text, so a quote
+    from the part that runs onto the next page can cite that page.
 
 CHUNK_SIZE and CHUNK_OVERLAP are counted in TOKENS, using the embedding
 model's own tokenizer, so the configured size is the size the model sees.
@@ -16,7 +18,7 @@ model's own tokenizer, so the configured size is the size the model sees.
 from __future__ import annotations
 
 import logging
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from typing import Optional
 
 from config import settings
@@ -36,6 +38,10 @@ class ChunkData:
     page_number: int
     chunk_index: int
     topic_id: Optional[int] = None
+    # Where each page begins inside `text`, as (character position, page number).
+    # The first entry is always (0, page_number); a chunk that runs onto the next
+    # page has more, e.g. [(0, 111), (1532, 112)].
+    page_starts: list[tuple[int, int]] = field(default_factory=list)
 
 
 def chunk_pages(
@@ -56,7 +62,8 @@ def chunk_pages(
         chunk_overlap: Tokens shared between neighbours. Defaults to settings.
 
     Returns:
-        Chunks in document order, each carrying the page it starts on.
+        Chunks in document order, each carrying the page it starts on and
+        where any later pages begin inside it.
     """
     from services.embedder import get_tokenizer
 
@@ -100,7 +107,7 @@ def chunk_pages(
         if end - start < MIN_CHUNK_TOKENS:
             continue  # trailing scrap
 
-        text = _slice_source(token_pages, token_spans, page_text, start, end)
+        text, page_starts = _slice_source(token_pages, token_spans, page_text, start, end)
         if not text:
             continue
 
@@ -110,6 +117,7 @@ def chunk_pages(
             chapter_id=chapter_id,
             page_number=token_pages[start],
             chunk_index=len(chunks),
+            page_starts=page_starts,
         ))
 
     logger.debug(
@@ -125,13 +133,14 @@ def _slice_source(
     page_text: dict[int, str],
     start: int,
     end: int,
-) -> str:
+) -> tuple[str, list[tuple[int, int]]]:
     """Cut [start, end) out of the source text the tokens came from.
 
     A window can span pages, so it is sliced per page — from the first token's
     start offset to the last token's end offset — and the pieces are rejoined.
+    Also returns where each page's piece begins in the joined text.
     """
-    pieces: list[str] = []
+    pieces: list[tuple[int, str]] = []  # (page, its text)
     i = start
     while i < end:
         page = token_pages[i]
@@ -140,6 +149,14 @@ def _slice_source(
             j += 1
         first_char = token_spans[i][0]
         last_char = token_spans[j - 1][1]
-        pieces.append(page_text[page][first_char:last_char])
+        piece = page_text[page][first_char:last_char].strip()
+        if piece:
+            pieces.append((page, piece))
         i = j
-    return "\n".join(p.strip() for p in pieces if p.strip()).strip()
+
+    starts: list[tuple[int, int]] = []
+    position = 0
+    for page, piece in pieces:
+        starts.append((position, page))
+        position += len(piece) + 1  # + the "\n" that joins the pieces
+    return "\n".join(piece for _, piece in pieces), starts

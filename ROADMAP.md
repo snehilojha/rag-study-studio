@@ -60,14 +60,16 @@ harness on, and it avoids changing the corpus and the code at the same time.
 - Hybrid search gives the same results on every run: the two lists are merged by
   scaled score (DBSF) instead of by position (RRF), which tied often. Scores after the
   reranker are unchanged; `--fusion rrf` still measures the old merge
+- Citations come from the retrieved chunks, not from the language model. It cites
+  chunks by number; the code fills in the chapter, book and the page the quote is on,
+  shown as the printed page number. On the 20 questions: chapter right 0/44 to 30/30,
+  quote on the PDF page cited 21/44 to 30/30
 
 ### Answer fixes
 
-1. **Build citations from the retrieved chunks.** The language model writes the
-   page numbers itself today, so it can get them wrong.
-2. **Make cached content belong to one book**, so a new book can't be served a
+1. **Make cached content belong to one book**, so a new book can't be served a
    deleted book's content.
-3. **Measure the query rewrite.** The app rewrites each question before searching,
+2. **Measure the query rewrite.** The app rewrites each question before searching,
    and the evaluation doesn't.
 
 ### Smaller fixes
