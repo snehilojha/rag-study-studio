@@ -53,6 +53,9 @@ TRIES = 3       # per chapter, when the reply isn't readable JSON
 # "Chapter 8. Gradient Descent", "8 Gradient Descent", "A. Checklist"
 NUMBERED = re.compile(r"(?:(?:chapter|appendix|part|unit|lesson|lecture)\s+)?(?:(\d{1,3})[.:]?|([A-Z]|[IVX]+)[.:])\s+(.+)", re.IGNORECASE)
 
+# The AI is shown each idea as "Name (ch 3)" and sometimes copies the chapter too.
+CHAPTER_TAG = re.compile(r"\s*\(ch [^()]*\)\s*$", re.IGNORECASE)
+
 _start_lock = threading.Lock()
 
 
@@ -229,13 +232,14 @@ def _strings(value) -> list[str]:
 
 def _find(ideas: list[dict], name) -> int | None:
     """The position of the idea with this name, or with this as another name."""
-    wanted = _flat(str(name or ""))
-    if not wanted:
-        return None
-    for exact in (True, False):
-        for i, idea in enumerate(ideas):
-            if wanted == _flat(idea["name"]) if exact else wanted in map(_flat, idea["also"]):
-                return i
+    name = str(name or "")
+    for wanted in dict.fromkeys((_flat(name), _flat(CHAPTER_TAG.sub("", name)))):
+        if not wanted:
+            continue
+        for exact in (True, False):
+            for i, idea in enumerate(ideas):
+                if wanted == _flat(idea["name"]) if exact else wanted in map(_flat, idea["also"]):
+                    return i
     return None
 
 

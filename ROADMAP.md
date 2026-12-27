@@ -86,7 +86,8 @@ harness on, and it avoids changing the corpus and the code at the same time.
 
 ### The idea map, next
 
-- Read a second book from start to finish. So far the map has been tested on one
+- Long chapters may teach more than the 7 ideas the read asks for. In the second book
+  tested, every chapter hit that limit
 - Show what an idea turns into when it comes back: what stays the same and what
   changes, on the map and inside the lesson
 - Connected Topics on the lesson page still has two bugs: topics that share a title
