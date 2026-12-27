@@ -4,7 +4,7 @@ A retrieval-augmented QA system with a measurement harness attached to it.
 
 > **Status:** a working PDF question-answering app. Its known defects are being
 > fixed one at a time, each checked against a saved baseline. A full evaluation
-> harness comes next. The plan is in [ROADMAP.md](ROADMAP.md).
+> harness is being built. The plan is in [ROADMAP.md](ROADMAP.md).
 
 ---
 
@@ -146,18 +146,48 @@ That refusal is the idea the rest of the plan builds on: **a delta measured
 across two different systems is not attributable to anything.**
 
 ```bash
-python eval/evaluate.py --questions eval/questions.json --debug
+python eval/evaluate.py --debug
 python eval/evaluate.py --search dense
 python eval/evaluate.py --fusion rrf
 python eval/evaluate.py --rewrite
 python eval/evaluate.py --output eval/results/baseline.json
-python eval/evaluate.py --compare eval/results/baseline-2026-12-20.json
+python eval/evaluate.py --compare eval/results/2026-12-27-passages.json
 ```
 
 Requires Qdrant reachable at `QDRANT_URL` and at least one book with
 `status=ready`.
 
 ### Current scores
+
+48 questions against 290 chunks of *Data Science from Scratch*, from
+`eval/results/2026-12-27-passages.json`. Each question has the exact passages that
+answer it marked, and a chunk counts only if it holds at least 70% of one:
+
+| Variant | hit@1 | hit@3 | hit@5 | MRR | recall@5 | nDCG@5 |
+|---|---|---|---|---|---|---|
+| retrieval | 0.77 | 0.96 | 1.00 | 0.868 | 0.858 | 0.829 |
+| reranked | 0.56 | 0.92 | 0.98 | 0.731 | 0.812 | 0.753 |
+
+**The reranker makes the order worse.** It moves the first full answer up for 3
+questions and down for 16, which luck would do less than 1 time in 100. The app
+shows the reranked order, so this is the next thing to look into.
+
+Hybrid search finds more than either half: hit@5 is 1.00 for search alone, against
+0.98 by meaning only and 0.96 by keywords only.
+
+**Follow-up questions mostly fail.** Of 8 follow-ups like "Can you show me the code
+for it?", a full answer reaches the reranked top 5 for 2 as typed, and for 7 when the
+question is written out in full. That gap is what sending the chat history could win.
+
+What each score means is in [eval/README.md](eval/README.md).
+
+### Earlier scores, by keywords
+
+Runs before 2026-12-27 used 20 questions and counted a chunk as relevant when enough
+of the question's keywords appeared in it. That was too generous: on the same 20
+questions and the same search results, reranked hit@1 is 0.80 by keywords and 0.45 by
+passages. These runs still compare with each other, using
+`--questions eval/questions.json`.
 
 20 questions against 290 chunks of *Data Science from Scratch*, with hybrid
 search, from `eval/results/2026-12-22-C6.json`:
@@ -275,8 +305,11 @@ backend/
   models.py      SQLModel tables
 eval/
   evaluate.py    the retrieval harness
-  questions.json 20 hand-annotated questions
+  passages.py    how a search result is scored
+  questions_v2.json  64 questions with the passages that answer them
+  questions.json 20 older questions, scored by keywords
   results/       committed run records
+tests/           the eval's scoring
 frontend/src/    React app
 ```
 
@@ -286,8 +319,9 @@ frontend/src/    React app
 
 1. **Fix what's already here** (in progress): search, citations and caching, with
    an evaluation run after each search fix.
-2. **Build the evaluation harness**: a larger question set with marked passages,
-   answer scoring checked against human labels, cost and speed, automated runs.
+2. **Build the evaluation harness** (in progress): search is scored by marked passages.
+   Still to come: cost and speed, answer scoring checked against human labels,
+   automated runs.
 3. **Parallel ingestion**, if ingestion turns out to be slow enough to need it.
 
 A live corpus (Federal Register, then arXiv) is deferred until after that.

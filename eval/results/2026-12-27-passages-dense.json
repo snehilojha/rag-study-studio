@@ -1,0 +1,1845 @@
+{
+  "run_at": "2026-12-27T17:59:57+00:00",
+  "config": {
+    "embedding_model": "Snowflake/snowflake-arctic-embed-l",
+    "reranker_model": "cross-encoder/ms-marco-MiniLM-L-6-v2",
+    "chunk_size": 500,
+    "chunk_overlap": 50,
+    "top_k": 5,
+    "retrieve_k": 12,
+    "search_mode": "dense",
+    "fusion": "dbsf",
+    "rewrite": null,
+    "book_id_filter": null,
+    "scoring": "passages",
+    "min_share": 0.7,
+    "query_prefix": "Represent this sentence for searching relevant passages: ",
+    "device": "cuda",
+    "dtype": "torch.float32",
+    "versions": {
+      "torch": "2.12.0+cu130",
+      "sentence-transformers": "5.5.1",
+      "qdrant-client": "1.18.0",
+      "fastembed": "0.10.0"
+    },
+    "keyword_model": "Qdrant/bm25",
+    "prefetch_per_leg": 24,
+    "collection": "book_chunks",
+    "points": 290,
+    "corpus": [
+      {
+        "id": 1,
+        "title": "Data Science from Scratch by Joel Grus",
+        "status": "ready",
+        "sha256": "a29b0777bcab"
+      }
+    ],
+    "questions_no_chunk_can_answer": 0
+  },
+  "groups": {
+    "book": {
+      "n": 48,
+      "metrics": {
+        "retrieval": {
+          "hit@1": 0.75,
+          "hit@3": 0.875,
+          "hit@5": 0.9791666666666666,
+          "mrr": 0.8315972222222222,
+          "recall@5": 0.8030753968253969,
+          "ndcg@5": 0.7996384359108366
+        },
+        "reranked": {
+          "hit@1": 0.5833333333333334,
+          "hit@3": 0.9375,
+          "hit@5": 1.0,
+          "mrr": 0.7520833333333333,
+          "recall@5": 0.8249503968253968,
+          "ndcg@5": 0.7666037977224239
+        }
+      },
+      "found_in_search": 48
+    },
+    "follow_up": {
+      "n": 8,
+      "metrics": {
+        "retrieval": {
+          "hit@1": 0.75,
+          "hit@3": 0.75,
+          "hit@5": 0.875,
+          "mrr": 0.775,
+          "recall@5": 0.7104166666666667,
+          "ndcg@5": 0.7356209461712369
+        },
+        "reranked": {
+          "hit@1": 0.375,
+          "hit@3": 0.75,
+          "hit@5": 0.875,
+          "mrr": 0.5729166666666666,
+          "recall@5": 0.7979166666666667,
+          "ndcg@5": 0.6373919704153994
+        }
+      },
+      "found_in_search": 8
+    },
+    "follow_up_typed": {
+      "n": 8,
+      "metrics": {
+        "retrieval": {
+          "hit@1": 0.25,
+          "hit@3": 0.25,
+          "hit@5": 0.25,
+          "mrr": 0.25,
+          "recall@5": 0.1875,
+          "ndcg@5": 0.22827933214107
+        },
+        "reranked": {
+          "hit@1": 0.0,
+          "hit@3": 0.0,
+          "hit@5": 0.0,
+          "mrr": 0.0,
+          "recall@5": 0.041666666666666664,
+          "ndcg@5": 0.013317966522693849
+        }
+      },
+      "found_in_search": 3
+    }
+  },
+  "questions": [
+    {
+      "group": "book",
+      "question": "How does gradient descent minimize a function?",
+      "scores": {
+        "retrieval": {
+          "hit@1": 1.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "mrr": 1.0,
+          "recall@5": 0.8,
+          "ndcg@5": 0.624105567784388
+        },
+        "reranked": {
+          "hit@1": 1.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "mrr": 1.0,
+          "recall@5": 1.0,
+          "ndcg@5": 0.6463734355488115
+        }
+      },
+      "marks": "2e319e1560e6",
+      "first_answer": {
+        "retrieval": 1,
+        "reranked": 1
+      }
+    },
+    {
+      "group": "book",
+      "question": "What is Overfitting?",
+      "scores": {
+        "retrieval": {
+          "hit@1": 0.0,
+          "hit@3": 0.0,
+          "hit@5": 1.0,
+          "mrr": 0.25,
+          "recall@5": 1.0,
+          "ndcg@5": 0.7075790686744426
+        },
+        "reranked": {
+          "hit@1": 0.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "mrr": 0.3333333333333333,
+          "recall@5": 1.0,
+          "ndcg@5": 0.7094472026641538
+        }
+      },
+      "marks": "f15f3b7e5f13",
+      "first_answer": {
+        "retrieval": 4,
+        "reranked": 3
+      }
+    },
+    {
+      "group": "book",
+      "question": "What is statistical hypothesis testing?",
+      "scores": {
+        "retrieval": {
+          "hit@1": 1.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "mrr": 1.0,
+          "recall@5": 0.3333333333333333,
+          "ndcg@5": 0.7262287617954056
+        },
+        "reranked": {
+          "hit@1": 1.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "mrr": 1.0,
+          "recall@5": 0.3333333333333333,
+          "ndcg@5": 0.7262287617954056
+        }
+      },
+      "marks": "b22c71a4835e",
+      "first_answer": {
+        "retrieval": 1,
+        "reranked": 1
+      }
+    },
+    {
+      "group": "book",
+      "question": "explain the k-nearest neighbors?",
+      "scores": {
+        "retrieval": {
+          "hit@1": 1.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "mrr": 1.0,
+          "recall@5": 0.75,
+          "ndcg@5": 0.7958830702855284
+        },
+        "reranked": {
+          "hit@1": 0.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "mrr": 0.3333333333333333,
+          "recall@5": 0.5,
+          "ndcg@5": 0.2781491965442198
+        }
+      },
+      "marks": "37ebad9b7f9c",
+      "first_answer": {
+        "retrieval": 1,
+        "reranked": 3
+      }
+    },
+    {
+      "group": "book",
+      "question": "What is naive bayes?",
+      "scores": {
+        "retrieval": {
+          "hit@1": 0.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "mrr": 0.5,
+          "recall@5": 1.0,
+          "ndcg@5": 0.8213137146137828
+        },
+        "reranked": {
+          "hit@1": 0.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "mrr": 0.3333333333333333,
+          "recall@5": 1.0,
+          "ndcg@5": 0.7579237460681981
+        }
+      },
+      "marks": "d3eec401fa38",
+      "first_answer": {
+        "retrieval": 2,
+        "reranked": 3
+      }
+    },
+    {
+      "group": "book",
+      "question": "Define Decision trees and their use case?",
+      "scores": {
+        "retrieval": {
+          "hit@1": 1.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "mrr": 1.0,
+          "recall@5": 1.0,
+          "ndcg@5": 1.0
+        },
+        "reranked": {
+          "hit@1": 1.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "mrr": 1.0,
+          "recall@5": 1.0,
+          "ndcg@5": 1.0
+        }
+      },
+      "marks": "bd664cb5a6a9",
+      "first_answer": {
+        "retrieval": 1,
+        "reranked": 1
+      }
+    },
+    {
+      "group": "book",
+      "question": "How to create desicion tree?",
+      "scores": {
+        "retrieval": {
+          "hit@1": 0.0,
+          "hit@3": 0.0,
+          "hit@5": 1.0,
+          "mrr": 0.25,
+          "recall@5": 0.5,
+          "ndcg@5": 0.35657974655158436
+        },
+        "reranked": {
+          "hit@1": 1.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "mrr": 1.0,
+          "recall@5": 0.75,
+          "ndcg@5": 0.6280335914305488
+        }
+      },
+      "marks": "3695bde23cce",
+      "first_answer": {
+        "retrieval": 4,
+        "reranked": 1
+      }
+    },
+    {
+      "group": "book",
+      "question": "What is Random forests?",
+      "scores": {
+        "retrieval": {
+          "hit@1": 1.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "mrr": 1.0,
+          "recall@5": 1.0,
+          "ndcg@5": 0.9639404333166532
+        },
+        "reranked": {
+          "hit@1": 0.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "mrr": 0.5,
+          "recall@5": 1.0,
+          "ndcg@5": 0.7967075809905066
+        }
+      },
+      "marks": "637e94ff3dfa",
+      "first_answer": {
+        "retrieval": 1,
+        "reranked": 2
+      }
+    },
+    {
+      "group": "book",
+      "question": "Explain Neural network?",
+      "scores": {
+        "retrieval": {
+          "hit@1": 1.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "mrr": 1.0,
+          "recall@5": 1.0,
+          "ndcg@5": 0.8503449055347546
+        },
+        "reranked": {
+          "hit@1": 1.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "mrr": 1.0,
+          "recall@5": 1.0,
+          "ndcg@5": 0.8503449055347546
+        }
+      },
+      "marks": "36fec1dc0912",
+      "first_answer": {
+        "retrieval": 1,
+        "reranked": 1
+      }
+    },
+    {
+      "group": "book",
+      "question": "Define clustering?",
+      "scores": {
+        "retrieval": {
+          "hit@1": 1.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "mrr": 1.0,
+          "recall@5": 1.0,
+          "ndcg@5": 0.9832184408687481
+        },
+        "reranked": {
+          "hit@1": 1.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "mrr": 1.0,
+          "recall@5": 1.0,
+          "ndcg@5": 0.9832184408687481
+        }
+      },
+      "marks": "c2a0713f2b1b",
+      "first_answer": {
+        "retrieval": 1,
+        "reranked": 1
+      }
+    },
+    {
+      "group": "book",
+      "question": "Define Natural language processing?",
+      "scores": {
+        "retrieval": {
+          "hit@1": 1.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "mrr": 1.0,
+          "recall@5": 0.4,
+          "ndcg@5": 0.6932817824006374
+        },
+        "reranked": {
+          "hit@1": 1.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "mrr": 1.0,
+          "recall@5": 0.2,
+          "ndcg@5": 0.6062493248765826
+        }
+      },
+      "marks": "d4a6485aabc2",
+      "first_answer": {
+        "retrieval": 1,
+        "reranked": 1
+      }
+    },
+    {
+      "group": "book",
+      "question": "Define latent dirichlet analysis?",
+      "scores": {
+        "retrieval": {
+          "hit@1": 1.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "mrr": 1.0,
+          "recall@5": 0.5,
+          "ndcg@5": 0.8262346571285599
+        },
+        "reranked": {
+          "hit@1": 0.0,
+          "hit@3": 0.0,
+          "hit@5": 1.0,
+          "mrr": 0.2,
+          "recall@5": 0.5,
+          "ndcg@5": 0.3196311965446524
+        }
+      },
+      "marks": "0177dde5afe6",
+      "first_answer": {
+        "retrieval": 1,
+        "reranked": 5
+      }
+    },
+    {
+      "group": "book",
+      "question": "what is network analysis?",
+      "scores": {
+        "retrieval": {
+          "hit@1": 1.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "mrr": 1.0,
+          "recall@5": 1.0,
+          "ndcg@5": 1.0
+        },
+        "reranked": {
+          "hit@1": 0.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "mrr": 0.5,
+          "recall@5": 1.0,
+          "ndcg@5": 0.6309297535714574
+        }
+      },
+      "marks": "ff38d7e8a9d0",
+      "first_answer": {
+        "retrieval": 1,
+        "reranked": 2
+      }
+    },
+    {
+      "group": "book",
+      "question": "Define degree centrality?",
+      "scores": {
+        "retrieval": {
+          "hit@1": 0.0,
+          "hit@3": 0.0,
+          "hit@5": 0.0,
+          "mrr": 0.0,
+          "recall@5": 0.0,
+          "ndcg@5": 0.0
+        },
+        "reranked": {
+          "hit@1": 0.0,
+          "hit@3": 0.0,
+          "hit@5": 1.0,
+          "mrr": 0.2,
+          "recall@5": 0.6666666666666666,
+          "ndcg@5": 0.43367674643371124
+        }
+      },
+      "marks": "e63ac382a5e5",
+      "first_answer": {
+        "retrieval": 10,
+        "reranked": 5
+      }
+    },
+    {
+      "group": "book",
+      "question": "Define betweenness centrality?",
+      "scores": {
+        "retrieval": {
+          "hit@1": 0.0,
+          "hit@3": 0.0,
+          "hit@5": 1.0,
+          "mrr": 0.25,
+          "recall@5": 1.0,
+          "ndcg@5": 0.5296052411645183
+        },
+        "reranked": {
+          "hit@1": 0.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "mrr": 0.3333333333333333,
+          "recall@5": 1.0,
+          "ndcg@5": 0.6885288809404666
+        }
+      },
+      "marks": "a1bc16715544",
+      "first_answer": {
+        "retrieval": 4,
+        "reranked": 3
+      }
+    },
+    {
+      "group": "book",
+      "question": "Define eigenvector centrality?",
+      "scores": {
+        "retrieval": {
+          "hit@1": 1.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "mrr": 1.0,
+          "recall@5": 0.8,
+          "ndcg@5": 0.9072836011519267
+        },
+        "reranked": {
+          "hit@1": 1.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "mrr": 1.0,
+          "recall@5": 0.8,
+          "ndcg@5": 0.9072836011519267
+        }
+      },
+      "marks": "0000ec83c765",
+      "first_answer": {
+        "retrieval": 1,
+        "reranked": 1
+      }
+    },
+    {
+      "group": "book",
+      "question": "What are recommended ways to avoid overfitting in decision trees?",
+      "scores": {
+        "retrieval": {
+          "hit@1": 0.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "mrr": 0.3333333333333333,
+          "recall@5": 0.7142857142857143,
+          "ndcg@5": 0.4648477769140749
+        },
+        "reranked": {
+          "hit@1": 0.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "mrr": 0.5,
+          "recall@5": 0.7142857142857143,
+          "ndcg@5": 0.535152223085925
+        }
+      },
+      "marks": "8e16c03b0d86",
+      "first_answer": {
+        "retrieval": 3,
+        "reranked": 2
+      }
+    },
+    {
+      "group": "book",
+      "question": "what is linear regression?",
+      "scores": {
+        "retrieval": {
+          "hit@1": 1.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "mrr": 1.0,
+          "recall@5": 0.75,
+          "ndcg@5": 0.819876640193745
+        },
+        "reranked": {
+          "hit@1": 0.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "mrr": 0.5,
+          "recall@5": 0.75,
+          "ndcg@5": 0.5518472121144192
+        }
+      },
+      "marks": "9df53099d486",
+      "first_answer": {
+        "retrieval": 1,
+        "reranked": 2
+      }
+    },
+    {
+      "group": "book",
+      "question": "Define collaborative filtering?",
+      "scores": {
+        "retrieval": {
+          "hit@1": 0.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "mrr": 0.5,
+          "recall@5": 0.5,
+          "ndcg@5": 0.5243179538492756
+        },
+        "reranked": {
+          "hit@1": 1.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "mrr": 1.0,
+          "recall@5": 0.5,
+          "ndcg@5": 0.8401851084845681
+        }
+      },
+      "marks": "692b5747f825",
+      "first_answer": {
+        "retrieval": 2,
+        "reranked": 1
+      }
+    },
+    {
+      "group": "book",
+      "question": "Define logistic regression?",
+      "scores": {
+        "retrieval": {
+          "hit@1": 0.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "mrr": 0.3333333333333333,
+          "recall@5": 1.0,
+          "ndcg@5": 0.58688267143572
+        },
+        "reranked": {
+          "hit@1": 0.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "mrr": 0.3333333333333333,
+          "recall@5": 1.0,
+          "ndcg@5": 0.6885288809404666
+        }
+      },
+      "marks": "a6697548f369",
+      "first_answer": {
+        "retrieval": 3,
+        "reranked": 3
+      }
+    },
+    {
+      "group": "book",
+      "question": "Why is the median better than the mean when there are outliers?",
+      "scores": {
+        "retrieval": {
+          "hit@1": 1.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "mrr": 1.0,
+          "recall@5": 0.5,
+          "ndcg@5": 0.8262346571285599
+        },
+        "reranked": {
+          "hit@1": 1.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "mrr": 1.0,
+          "recall@5": 0.5,
+          "ndcg@5": 0.8262346571285599
+        }
+      },
+      "marks": "6d0d315245dd",
+      "first_answer": {
+        "retrieval": 1,
+        "reranked": 1
+      }
+    },
+    {
+      "group": "book",
+      "question": "If two things are strongly correlated, does that mean one causes the other?",
+      "scores": {
+        "retrieval": {
+          "hit@1": 1.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "mrr": 1.0,
+          "recall@5": 1.0,
+          "ndcg@5": 1.0
+        },
+        "reranked": {
+          "hit@1": 1.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "mrr": 1.0,
+          "recall@5": 1.0,
+          "ndcg@5": 1.0
+        }
+      },
+      "marks": "20edb5afc629",
+      "first_answer": {
+        "retrieval": 1,
+        "reranked": 1
+      }
+    },
+    {
+      "group": "book",
+      "question": "What is Simpson's paradox?",
+      "scores": {
+        "retrieval": {
+          "hit@1": 1.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "mrr": 1.0,
+          "recall@5": 0.6666666666666666,
+          "ndcg@5": 0.8262346571285599
+        },
+        "reranked": {
+          "hit@1": 1.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "mrr": 1.0,
+          "recall@5": 1.0,
+          "ndcg@5": 0.9639404333166532
+        }
+      },
+      "marks": "77fd3837d7d6",
+      "first_answer": {
+        "retrieval": 1,
+        "reranked": 1
+      }
+    },
+    {
+      "group": "book",
+      "question": "A test for a rare disease is 99% accurate and mine came back positive. Do I probably have it?",
+      "scores": {
+        "retrieval": {
+          "hit@1": 1.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "mrr": 1.0,
+          "recall@5": 0.75,
+          "ndcg@5": 0.8262346571285599
+        },
+        "reranked": {
+          "hit@1": 1.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "mrr": 1.0,
+          "recall@5": 0.75,
+          "ndcg@5": 0.8262346571285599
+        }
+      },
+      "marks": "301804338cc8",
+      "first_answer": {
+        "retrieval": 1,
+        "reranked": 1
+      }
+    },
+    {
+      "group": "book",
+      "question": "What does the central limit theorem say?",
+      "scores": {
+        "retrieval": {
+          "hit@1": 0.0,
+          "hit@3": 0.0,
+          "hit@5": 1.0,
+          "mrr": 0.25,
+          "recall@5": 1.0,
+          "ndcg@5": 0.6159699112686031
+        },
+        "reranked": {
+          "hit@1": 0.0,
+          "hit@3": 0.0,
+          "hit@5": 1.0,
+          "mrr": 0.2,
+          "recall@5": 1.0,
+          "ndcg@5": 0.6776636931349654
+        }
+      },
+      "marks": "c0c77ea198d3",
+      "first_answer": {
+        "retrieval": 4,
+        "reranked": 5
+      }
+    },
+    {
+      "group": "book",
+      "question": "What is p-hacking and how do I avoid it?",
+      "scores": {
+        "retrieval": {
+          "hit@1": 1.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "mrr": 1.0,
+          "recall@5": 0.5,
+          "ndcg@5": 0.8262346571285599
+        },
+        "reranked": {
+          "hit@1": 0.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "mrr": 0.3333333333333333,
+          "recall@5": 0.5,
+          "ndcg@5": 0.41311732856427996
+        }
+      },
+      "marks": "84635134152e",
+      "first_answer": {
+        "retrieval": 1,
+        "reranked": 3
+      }
+    },
+    {
+      "group": "book",
+      "question": "How can I tell if one ad really got more clicks than another or it was just luck?",
+      "scores": {
+        "retrieval": {
+          "hit@1": 1.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "mrr": 1.0,
+          "recall@5": 1.0,
+          "ndcg@5": 0.9197207891481876
+        },
+        "reranked": {
+          "hit@1": 1.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "mrr": 1.0,
+          "recall@5": 1.0,
+          "ndcg@5": 1.0
+        }
+      },
+      "marks": "55cef3bbd375",
+      "first_answer": {
+        "retrieval": 1,
+        "reranked": 1
+      }
+    },
+    {
+      "group": "book",
+      "question": "What's the difference between batch and stochastic gradient descent?",
+      "scores": {
+        "retrieval": {
+          "hit@1": 1.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "mrr": 1.0,
+          "recall@5": 1.0,
+          "ndcg@5": 1.0
+        },
+        "reranked": {
+          "hit@1": 0.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "mrr": 0.5,
+          "recall@5": 1.0,
+          "ndcg@5": 0.8213137146137828
+        }
+      },
+      "marks": "2defebb49737",
+      "first_answer": {
+        "retrieval": 1,
+        "reranked": 2
+      }
+    },
+    {
+      "group": "book",
+      "question": "How should I pick the step size for gradient descent?",
+      "scores": {
+        "retrieval": {
+          "hit@1": 1.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "mrr": 1.0,
+          "recall@5": 1.0,
+          "ndcg@5": 0.9515234565959557
+        },
+        "reranked": {
+          "hit@1": 1.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "mrr": 1.0,
+          "recall@5": 1.0,
+          "ndcg@5": 1.0
+        }
+      },
+      "marks": "1052ea7ebe5f",
+      "first_answer": {
+        "retrieval": 1,
+        "reranked": 1
+      }
+    },
+    {
+      "group": "book",
+      "question": "Why isn't accuracy a good way to judge a model?",
+      "scores": {
+        "retrieval": {
+          "hit@1": 1.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "mrr": 1.0,
+          "recall@5": 1.0,
+          "ndcg@5": 1.0
+        },
+        "reranked": {
+          "hit@1": 1.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "mrr": 1.0,
+          "recall@5": 1.0,
+          "ndcg@5": 1.0
+        }
+      },
+      "marks": "4e40c2f04d40",
+      "first_answer": {
+        "retrieval": 1,
+        "reranked": 1
+      }
+    },
+    {
+      "group": "book",
+      "question": "My model does badly even on the training data. Will collecting more data fix it?",
+      "scores": {
+        "retrieval": {
+          "hit@1": 1.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "mrr": 1.0,
+          "recall@5": 1.0,
+          "ndcg@5": 0.878961873034099
+        },
+        "reranked": {
+          "hit@1": 1.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "mrr": 1.0,
+          "recall@5": 1.0,
+          "ndcg@5": 0.9726097514324383
+        }
+      },
+      "marks": "ca65197eabef",
+      "first_answer": {
+        "retrieval": 1,
+        "reranked": 1
+      }
+    },
+    {
+      "group": "book",
+      "question": "Why does k-nearest neighbors get worse when there are lots of features?",
+      "scores": {
+        "retrieval": {
+          "hit@1": 1.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "mrr": 1.0,
+          "recall@5": 1.0,
+          "ndcg@5": 1.0
+        },
+        "reranked": {
+          "hit@1": 1.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "mrr": 1.0,
+          "recall@5": 1.0,
+          "ndcg@5": 0.8772153153380493
+        }
+      },
+      "marks": "71bf306f1a33",
+      "first_answer": {
+        "retrieval": 1,
+        "reranked": 1
+      }
+    },
+    {
+      "group": "book",
+      "question": "What if a word never appears in the spam training messages? How does Naive Bayes handle that?",
+      "scores": {
+        "retrieval": {
+          "hit@1": 1.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "mrr": 1.0,
+          "recall@5": 1.0,
+          "ndcg@5": 0.9327783893101107
+        },
+        "reranked": {
+          "hit@1": 1.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "mrr": 1.0,
+          "recall@5": 0.5,
+          "ndcg@5": 0.8262346571285599
+        }
+      },
+      "marks": "b0151d953e81",
+      "first_answer": {
+        "retrieval": 1,
+        "reranked": 1
+      }
+    },
+    {
+      "group": "book",
+      "question": "What does an R-squared of 0 tell me about my model?",
+      "scores": {
+        "retrieval": {
+          "hit@1": 1.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "mrr": 1.0,
+          "recall@5": 1.0,
+          "ndcg@5": 1.0
+        },
+        "reranked": {
+          "hit@1": 0.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "mrr": 0.5,
+          "recall@5": 1.0,
+          "ndcg@5": 0.7967075809905066
+        }
+      },
+      "marks": "a379011549b2",
+      "first_answer": {
+        "retrieval": 1,
+        "reranked": 2
+      }
+    },
+    {
+      "group": "book",
+      "question": "Ridge vs lasso: what's the difference?",
+      "scores": {
+        "retrieval": {
+          "hit@1": 0.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "mrr": 0.5,
+          "recall@5": 1.0,
+          "ndcg@5": 0.804532155482531
+        },
+        "reranked": {
+          "hit@1": 1.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "mrr": 1.0,
+          "recall@5": 1.0,
+          "ndcg@5": 0.9515234565959557
+        }
+      },
+      "marks": "63ce8bde5c2e",
+      "first_answer": {
+        "retrieval": 2,
+        "reranked": 1
+      }
+    },
+    {
+      "group": "book",
+      "question": "Can a single perceptron do XOR? If not, what do I need?",
+      "scores": {
+        "retrieval": {
+          "hit@1": 1.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "mrr": 1.0,
+          "recall@5": 1.0,
+          "ndcg@5": 1.0
+        },
+        "reranked": {
+          "hit@1": 0.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "mrr": 0.5,
+          "recall@5": 1.0,
+          "ndcg@5": 0.7967075809905066
+        }
+      },
+      "marks": "4dbde264cd84",
+      "first_answer": {
+        "retrieval": 1,
+        "reranked": 2
+      }
+    },
+    {
+      "group": "book",
+      "question": "How does backpropagation train a network?",
+      "scores": {
+        "retrieval": {
+          "hit@1": 1.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "mrr": 1.0,
+          "recall@5": 0.3333333333333333,
+          "ndcg@5": 0.8262346571285599
+        },
+        "reranked": {
+          "hit@1": 1.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "mrr": 1.0,
+          "recall@5": 0.3333333333333333,
+          "ndcg@5": 0.8262346571285599
+        }
+      },
+      "marks": "88ec5e21fceb",
+      "first_answer": {
+        "retrieval": 1,
+        "reranked": 1
+      }
+    },
+    {
+      "group": "book",
+      "question": "How do I choose the number of clusters for k-means?",
+      "scores": {
+        "retrieval": {
+          "hit@1": 1.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "mrr": 1.0,
+          "recall@5": 1.0,
+          "ndcg@5": 1.0
+        },
+        "reranked": {
+          "hit@1": 0.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "mrr": 0.5,
+          "recall@5": 1.0,
+          "ndcg@5": 0.6309297535714574
+        }
+      },
+      "marks": "e54a3e939ce0",
+      "first_answer": {
+        "retrieval": 1,
+        "reranked": 2
+      }
+    },
+    {
+      "group": "book",
+      "question": "How does PageRank decide who is important?",
+      "scores": {
+        "retrieval": {
+          "hit@1": 1.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "mrr": 1.0,
+          "recall@5": 1.0,
+          "ndcg@5": 1.0
+        },
+        "reranked": {
+          "hit@1": 1.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "mrr": 1.0,
+          "recall@5": 1.0,
+          "ndcg@5": 1.0
+        }
+      },
+      "marks": "641daddea92d",
+      "first_answer": {
+        "retrieval": 1,
+        "reranked": 1
+      }
+    },
+    {
+      "group": "book",
+      "question": "What's the difference between an INNER JOIN and a LEFT JOIN?",
+      "scores": {
+        "retrieval": {
+          "hit@1": 1.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "mrr": 1.0,
+          "recall@5": 1.0,
+          "ndcg@5": 1.0
+        },
+        "reranked": {
+          "hit@1": 1.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "mrr": 1.0,
+          "recall@5": 1.0,
+          "ndcg@5": 0.944847956559586
+        }
+      },
+      "marks": "c5f45e1930d8",
+      "first_answer": {
+        "retrieval": 1,
+        "reranked": 1
+      }
+    },
+    {
+      "group": "book",
+      "question": "How do indexes make a database faster?",
+      "scores": {
+        "retrieval": {
+          "hit@1": 0.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "mrr": 0.5,
+          "recall@5": 1.0,
+          "ndcg@5": 0.6309297535714574
+        },
+        "reranked": {
+          "hit@1": 0.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "mrr": 0.5,
+          "recall@5": 1.0,
+          "ndcg@5": 0.6309297535714574
+        }
+      },
+      "marks": "557219b73aa1",
+      "first_answer": {
+        "retrieval": 2,
+        "reranked": 2
+      }
+    },
+    {
+      "group": "book",
+      "question": "What are the steps of MapReduce?",
+      "scores": {
+        "retrieval": {
+          "hit@1": 1.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "mrr": 1.0,
+          "recall@5": 0.75,
+          "ndcg@5": 0.8466910790763054
+        },
+        "reranked": {
+          "hit@1": 1.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "mrr": 1.0,
+          "recall@5": 0.75,
+          "ndcg@5": 0.8810783669439536
+        }
+      },
+      "marks": "5eb9166c5caf",
+      "first_answer": {
+        "retrieval": 1,
+        "reranked": 1
+      }
+    },
+    {
+      "group": "book",
+      "question": "how can i loop over a million numbers in python without running out of memory",
+      "scores": {
+        "retrieval": {
+          "hit@1": 1.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "mrr": 1.0,
+          "recall@5": 1.0,
+          "ndcg@5": 1.0
+        },
+        "reranked": {
+          "hit@1": 1.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "mrr": 1.0,
+          "recall@5": 1.0,
+          "ndcg@5": 1.0
+        }
+      },
+      "marks": "08603bcdfd92",
+      "first_answer": {
+        "retrieval": 1,
+        "reranked": 1
+      }
+    },
+    {
+      "group": "book",
+      "question": "whats the easiest way to count words in python",
+      "scores": {
+        "retrieval": {
+          "hit@1": 1.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "mrr": 1.0,
+          "recall@5": 0.4,
+          "ndcg@5": 0.6061680178534538
+        },
+        "reranked": {
+          "hit@1": 1.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "mrr": 1.0,
+          "recall@5": 0.4,
+          "ndcg@5": 0.6061680178534538
+        }
+      },
+      "marks": "268f5e61f7e6",
+      "first_answer": {
+        "retrieval": 1,
+        "reranked": 1
+      }
+    },
+    {
+      "group": "book",
+      "question": "Which version of Python does the book use, and why?",
+      "scores": {
+        "retrieval": {
+          "hit@1": 1.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "mrr": 1.0,
+          "recall@5": 0.5,
+          "ndcg@5": 0.8262346571285599
+        },
+        "reranked": {
+          "hit@1": 0.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "mrr": 0.5,
+          "recall@5": 1.0,
+          "ndcg@5": 0.6590018048024133
+        }
+      },
+      "marks": "5391e6bbb6b8",
+      "first_answer": {
+        "retrieval": 1,
+        "reranked": 2
+      }
+    },
+    {
+      "group": "book",
+      "question": "Does the y-axis of a bar chart have to start at 0?",
+      "scores": {
+        "retrieval": {
+          "hit@1": 1.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "mrr": 1.0,
+          "recall@5": 1.0,
+          "ndcg@5": 1.0
+        },
+        "reranked": {
+          "hit@1": 1.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "mrr": 1.0,
+          "recall@5": 1.0,
+          "ndcg@5": 1.0
+        }
+      },
+      "marks": "6de9131febad",
+      "first_answer": {
+        "retrieval": 1,
+        "reranked": 1
+      }
+    },
+    {
+      "group": "book",
+      "question": "My columns are in different units, like height in inches and weight in pounds. Does that matter for finding similar people?",
+      "scores": {
+        "retrieval": {
+          "hit@1": 1.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "mrr": 1.0,
+          "recall@5": 0.5,
+          "ndcg@5": 0.7262287617954056
+        },
+        "reranked": {
+          "hit@1": 1.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "mrr": 1.0,
+          "recall@5": 0.75,
+          "ndcg@5": 0.878961873034099
+        }
+      },
+      "marks": "2342b946ef3a",
+      "first_answer": {
+        "retrieval": 1,
+        "reranked": 1
+      }
+    },
+    {
+      "group": "book",
+      "question": "Which libraries should I use instead of writing everything from scratch?",
+      "scores": {
+        "retrieval": {
+          "hit@1": 0.0,
+          "hit@3": 0.0,
+          "hit@5": 1.0,
+          "mrr": 0.25,
+          "recall@5": 0.6,
+          "ndcg@5": 0.3302087601489395
+        },
+        "reranked": {
+          "hit@1": 0.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "mrr": 0.5,
+          "recall@5": 0.4,
+          "ndcg@5": 0.4108874912590222
+        }
+      },
+      "marks": "89841c86fcbf",
+      "first_answer": {
+        "retrieval": 4,
+        "reranked": 2
+      }
+    },
+    {
+      "group": "follow_up",
+      "question": "Can you show me the code for it?",
+      "scores": {
+        "retrieval": {
+          "hit@1": 0.0,
+          "hit@3": 0.0,
+          "hit@5": 0.0,
+          "mrr": 0.0,
+          "recall@5": 0.3333333333333333,
+          "ndcg@5": 0.07986155906569621
+        },
+        "reranked": {
+          "hit@1": 0.0,
+          "hit@3": 0.0,
+          "hit@5": 0.0,
+          "mrr": 0.0,
+          "recall@5": 0.3333333333333333,
+          "ndcg@5": 0.07986155906569621
+        }
+      },
+      "searched_for": "Show me the code for gradient descent",
+      "marks": "6730351013a1",
+      "first_answer": {
+        "retrieval": 9,
+        "reranked": 7
+      }
+    },
+    {
+      "group": "follow_up",
+      "question": "How do I decide how many to use?",
+      "scores": {
+        "retrieval": {
+          "hit@1": 1.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "mrr": 1.0,
+          "recall@5": 1.0,
+          "ndcg@5": 1.0
+        },
+        "reranked": {
+          "hit@1": 0.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "mrr": 0.5,
+          "recall@5": 1.0,
+          "ndcg@5": 0.6309297535714574
+        }
+      },
+      "searched_for": "How do I choose the number of clusters for k-means?",
+      "marks": "e54a3e939ce0",
+      "first_answer": {
+        "retrieval": 1,
+        "reranked": 2
+      }
+    },
+    {
+      "group": "follow_up",
+      "question": "When is it worth using?",
+      "scores": {
+        "retrieval": {
+          "hit@1": 1.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "mrr": 1.0,
+          "recall@5": 0.6,
+          "ndcg@5": 0.7727357110059825
+        },
+        "reranked": {
+          "hit@1": 1.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "mrr": 1.0,
+          "recall@5": 0.8,
+          "ndcg@5": 0.9066151038296889
+        }
+      },
+      "searched_for": "When is principal component analysis worth using?",
+      "marks": "a0c1e0fcbf3c",
+      "first_answer": {
+        "retrieval": 1,
+        "reranked": 1
+      }
+    },
+    {
+      "group": "follow_up",
+      "question": "How do I check if my model has that problem?",
+      "scores": {
+        "retrieval": {
+          "hit@1": 0.0,
+          "hit@3": 0.0,
+          "hit@5": 1.0,
+          "mrr": 0.2,
+          "recall@5": 1.0,
+          "ndcg@5": 0.5950427489208391
+        },
+        "reranked": {
+          "hit@1": 0.0,
+          "hit@3": 0.0,
+          "hit@5": 1.0,
+          "mrr": 0.25,
+          "recall@5": 1.0,
+          "ndcg@5": 0.5296052411645183
+        }
+      },
+      "searched_for": "How do I check if my model is overfitting?",
+      "marks": "28c68bd25d32",
+      "first_answer": {
+        "retrieval": 5,
+        "reranked": 4
+      }
+    },
+    {
+      "group": "follow_up",
+      "question": "Why does it use logs?",
+      "scores": {
+        "retrieval": {
+          "hit@1": 1.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "mrr": 1.0,
+          "recall@5": 0.5,
+          "ndcg@5": 0.8262346571285599
+        },
+        "reranked": {
+          "hit@1": 1.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "mrr": 1.0,
+          "recall@5": 0.5,
+          "ndcg@5": 0.8262346571285599
+        }
+      },
+      "searched_for": "Why does the Naive Bayes spam filter use logs?",
+      "marks": "ecef10b8b85b",
+      "first_answer": {
+        "retrieval": 1,
+        "reranked": 1
+      }
+    },
+    {
+      "group": "follow_up",
+      "question": "What are the downsides?",
+      "scores": {
+        "retrieval": {
+          "hit@1": 1.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "mrr": 1.0,
+          "recall@5": 0.75,
+          "ndcg@5": 0.8520798468101465
+        },
+        "reranked": {
+          "hit@1": 0.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "mrr": 0.5,
+          "recall@5": 0.75,
+          "ndcg@5": 0.5941588205679689
+        }
+      },
+      "searched_for": "What are the downsides of decision trees?",
+      "marks": "3232877f0d65",
+      "first_answer": {
+        "retrieval": 1,
+        "reranked": 2
+      }
+    },
+    {
+      "group": "follow_up",
+      "question": "Why wouldn't that work for a site like Amazon?",
+      "scores": {
+        "retrieval": {
+          "hit@1": 1.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "mrr": 1.0,
+          "recall@5": 1.0,
+          "ndcg@5": 0.9327783893101107
+        },
+        "reranked": {
+          "hit@1": 1.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "mrr": 1.0,
+          "recall@5": 1.0,
+          "ndcg@5": 1.0
+        }
+      },
+      "searched_for": "Why doesn't user-based collaborative filtering work for a site like Amazon?",
+      "marks": "f70b69781fdb",
+      "first_answer": {
+        "retrieval": 1,
+        "reranked": 1
+      }
+    },
+    {
+      "group": "follow_up",
+      "question": "Is it practical on a really big network?",
+      "scores": {
+        "retrieval": {
+          "hit@1": 1.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "mrr": 1.0,
+          "recall@5": 0.5,
+          "ndcg@5": 0.8262346571285599
+        },
+        "reranked": {
+          "hit@1": 0.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "mrr": 0.3333333333333333,
+          "recall@5": 1.0,
+          "ndcg@5": 0.531730627995306
+        }
+      },
+      "searched_for": "Is betweenness centrality practical on a really big network?",
+      "marks": "4fcef939e17d",
+      "first_answer": {
+        "retrieval": 1,
+        "reranked": 3
+      }
+    },
+    {
+      "group": "follow_up_typed",
+      "question": "Can you show me the code for it?",
+      "scores": {
+        "retrieval": {
+          "hit@1": 0.0,
+          "hit@3": 0.0,
+          "hit@5": 0.0,
+          "mrr": 0.0,
+          "recall@5": 0.0,
+          "ndcg@5": 0.0
+        },
+        "reranked": {
+          "hit@1": 0.0,
+          "hit@3": 0.0,
+          "hit@5": 0.0,
+          "mrr": 0.0,
+          "recall@5": 0.0,
+          "ndcg@5": 0.0
+        }
+      },
+      "marks": "6730351013a1",
+      "first_answer": {
+        "retrieval": null,
+        "reranked": null
+      }
+    },
+    {
+      "group": "follow_up_typed",
+      "question": "How do I decide how many to use?",
+      "scores": {
+        "retrieval": {
+          "hit@1": 1.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "mrr": 1.0,
+          "recall@5": 1.0,
+          "ndcg@5": 1.0
+        },
+        "reranked": {
+          "hit@1": 0.0,
+          "hit@3": 0.0,
+          "hit@5": 0.0,
+          "mrr": 0.0,
+          "recall@5": 0.0,
+          "ndcg@5": 0.0
+        }
+      },
+      "marks": "e54a3e939ce0",
+      "first_answer": {
+        "retrieval": 1,
+        "reranked": 12
+      }
+    },
+    {
+      "group": "follow_up_typed",
+      "question": "When is it worth using?",
+      "scores": {
+        "retrieval": {
+          "hit@1": 0.0,
+          "hit@3": 0.0,
+          "hit@5": 0.0,
+          "mrr": 0.0,
+          "recall@5": 0.0,
+          "ndcg@5": 0.0
+        },
+        "reranked": {
+          "hit@1": 0.0,
+          "hit@3": 0.0,
+          "hit@5": 0.0,
+          "mrr": 0.0,
+          "recall@5": 0.0,
+          "ndcg@5": 0.0
+        }
+      },
+      "marks": "a0c1e0fcbf3c",
+      "first_answer": {
+        "retrieval": 7,
+        "reranked": 12
+      }
+    },
+    {
+      "group": "follow_up_typed",
+      "question": "How do I check if my model has that problem?",
+      "scores": {
+        "retrieval": {
+          "hit@1": 0.0,
+          "hit@3": 0.0,
+          "hit@5": 0.0,
+          "mrr": 0.0,
+          "recall@5": 0.0,
+          "ndcg@5": 0.0
+        },
+        "reranked": {
+          "hit@1": 0.0,
+          "hit@3": 0.0,
+          "hit@5": 0.0,
+          "mrr": 0.0,
+          "recall@5": 0.3333333333333333,
+          "ndcg@5": 0.10654373218155079
+        }
+      },
+      "marks": "28c68bd25d32",
+      "first_answer": {
+        "retrieval": null,
+        "reranked": null
+      }
+    },
+    {
+      "group": "follow_up_typed",
+      "question": "Why does it use logs?",
+      "scores": {
+        "retrieval": {
+          "hit@1": 0.0,
+          "hit@3": 0.0,
+          "hit@5": 0.0,
+          "mrr": 0.0,
+          "recall@5": 0.0,
+          "ndcg@5": 0.0
+        },
+        "reranked": {
+          "hit@1": 0.0,
+          "hit@3": 0.0,
+          "hit@5": 0.0,
+          "mrr": 0.0,
+          "recall@5": 0.0,
+          "ndcg@5": 0.0
+        }
+      },
+      "marks": "ecef10b8b85b",
+      "first_answer": {
+        "retrieval": null,
+        "reranked": null
+      }
+    },
+    {
+      "group": "follow_up_typed",
+      "question": "What are the downsides?",
+      "scores": {
+        "retrieval": {
+          "hit@1": 0.0,
+          "hit@3": 0.0,
+          "hit@5": 0.0,
+          "mrr": 0.0,
+          "recall@5": 0.0,
+          "ndcg@5": 0.0
+        },
+        "reranked": {
+          "hit@1": 0.0,
+          "hit@3": 0.0,
+          "hit@5": 0.0,
+          "mrr": 0.0,
+          "recall@5": 0.0,
+          "ndcg@5": 0.0
+        }
+      },
+      "marks": "3232877f0d65",
+      "first_answer": {
+        "retrieval": null,
+        "reranked": null
+      }
+    },
+    {
+      "group": "follow_up_typed",
+      "question": "Why wouldn't that work for a site like Amazon?",
+      "scores": {
+        "retrieval": {
+          "hit@1": 0.0,
+          "hit@3": 0.0,
+          "hit@5": 0.0,
+          "mrr": 0.0,
+          "recall@5": 0.0,
+          "ndcg@5": 0.0
+        },
+        "reranked": {
+          "hit@1": 0.0,
+          "hit@3": 0.0,
+          "hit@5": 0.0,
+          "mrr": 0.0,
+          "recall@5": 0.0,
+          "ndcg@5": 0.0
+        }
+      },
+      "marks": "f70b69781fdb",
+      "first_answer": {
+        "retrieval": null,
+        "reranked": null
+      }
+    },
+    {
+      "group": "follow_up_typed",
+      "question": "Is it practical on a really big network?",
+      "scores": {
+        "retrieval": {
+          "hit@1": 1.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "mrr": 1.0,
+          "recall@5": 0.5,
+          "ndcg@5": 0.8262346571285599
+        },
+        "reranked": {
+          "hit@1": 0.0,
+          "hit@3": 0.0,
+          "hit@5": 0.0,
+          "mrr": 0.0,
+          "recall@5": 0.0,
+          "ndcg@5": 0.0
+        }
+      },
+      "marks": "4fcef939e17d",
+      "first_answer": {
+        "retrieval": 1,
+        "reranked": 9
+      }
+    }
+  ]
+}

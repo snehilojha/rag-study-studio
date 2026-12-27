@@ -1,7 +1,6 @@
 # Retrieval Evaluation
 
-Measures retrieval quality with hit@K and Mean Reciprocal Rank against a
-hand-annotated question set.
+Measures how well the search finds the passages that answer a set of questions.
 
 ## Provenance
 
@@ -14,8 +13,10 @@ They are tracked here.
 
 | Path | What it is | State |
 |---|---|---|
-| `questions.json` | 20 questions with hand-annotated relevance keywords | Ready to use |
-| `questions_v2.json` | 64 questions with the exact passages that answer them | Checked, not used by the harness yet |
+| `questions_v2.json` | 64 questions with the exact passages that answer them | Used by default |
+| `questions.json` | 20 questions with hand-annotated relevance keywords | For comparing with older runs |
+| `evaluate.py` | Runs the searches, saves and compares results | |
+| `passages.py` | The scoring: finds passages and chunks in the book's text | Tested by `tests/test_eval_scoring.py` |
 | `rewrites.json` | The LLM's rewrite of each question, saved by `--rewrite` | Made by the harness |
 | `EXPERIMENTS.md` | Prior experiment log — chunk size and overlap sweeps | Historical |
 | `results/rag_assistant_baseline.json` | Baseline metrics from the FAISS stack | Historical |
@@ -58,12 +59,15 @@ Two known caveats on the historical numbers:
 `evaluate.py` scores retrieval against this stack. Run it from the repo root:
 
 ```
-python eval/evaluate.py --questions eval/questions.json --debug
+python eval/evaluate.py
+python eval/evaluate.py --debug
 python eval/evaluate.py --search dense
 python eval/evaluate.py --fusion rrf
 python eval/evaluate.py --rewrite
 python eval/evaluate.py --output eval/results/baseline.json
-python eval/evaluate.py --compare eval/results/baseline.json
+python eval/evaluate.py --compare eval/results/2026-12-27-passages.json
+python eval/evaluate.py --questions eval/questions.json
+python -m unittest discover tests
 ```
 
 Requires Qdrant reachable at `QDRANT_URL` and at least one book with
@@ -80,6 +84,38 @@ Two variants are measured on every run:
 The gap between them is the cross-encoder's contribution. The archived harness
 had no reranker and could not measure it.
 
+### What the scores mean
+
+A chunk **answers** a question when it holds at least 70% of a passage marked
+`answers`. Chunks cut some passages in two, so asking for all of it would leave
+some questions with no chunk that could ever count. Read by hand, chunks holding
+50 to 70% often lacked the point of the passage.
+
+| Score | What it says |
+|---|---|
+| hit@1, hit@3, hit@5 | How often a chunk that answers the question is in the first 1, 3 or 5 |
+| MRR | How high the first one is: 1 for 1st place, 0.5 for 2nd, 0.33 for 3rd |
+| recall@5 | The share of all marked passages, `answers` and `helps`, that the first 5 chunks hold |
+| nDCG@5 | How close the order is to the best possible one, where an `answers` passage counts three times a `helps` one |
+
+Each run also says for how many questions a full answer is anywhere in the 12
+chunks. When it is there but not in the top 5, the order is the problem and not
+the search. If no chunk in the book could answer a question, the run names it.
+
+Three groups are scored apart:
+
+- **Questions about the book** (48).
+- **Follow-ups, written out in full** (8): the best a chat history could do.
+- **Follow-ups, as typed** (8): what the app searches for today, since it doesn't
+  send the earlier messages.
+
+The 8 questions the book can't answer are skipped. They test whether the answer
+admits it, which needs the judge.
+
+`--compare` names every question whose first full answer moved, up or down.
+
+### Settings
+
 `--search` picks how the 12 chunks are found: `dense` (meaning only), `sparse`
 (BM25 keywords only) or `hybrid` (both, the default and what the app uses).
 `--fusion` picks how `hybrid` merges the two lists: `dbsf` (scaled scores, the
@@ -92,8 +128,8 @@ treated as `rrf`, which is what they used.
 the LLM before searching ("Define degree centrality?" becomes "Definition of
 degree centrality in network analysis."), and the reranker scores against that
 rewrite too. Without the flag, the eval searches with the question as written.
-Relevance is still judged by the question's keywords, so the two runs differ
-only in what was searched for.
+Relevance is still judged by the original question, so the two runs differ only
+in what was searched for.
 
 The LLM can word the same question differently on each call, so the first
 `--rewrite` run saves its rewrites in `rewrites.json` and later runs reuse them:

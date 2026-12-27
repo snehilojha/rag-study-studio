@@ -73,7 +73,7 @@ harness on, and it avoids changing the corpus and the code at the same time.
   question first and saves the rewrites so reruns match. On the 20 questions the
   rewrite costs a little (reranked hit@1 0.80 to 0.75, MRR 0.875 to 0.829) and
   adds about 1.3 seconds per question. Follow-up questions, its main job, are
-  in the larger question set, which the harness doesn't use yet
+  in the larger question set, but haven't been run with the rewrite yet
 - The frontend shows what went wrong and offers to try again, the book map survives a
   refresh, and the Q&A chat keeps your question while it waits. Each lesson is
   requested once instead of up to four times
@@ -108,13 +108,16 @@ before-and-after run.
 
 ## Stage 2: the evaluation harness
 
-`eval/evaluate.py` scores search only, on 20 questions, by checking whether
-keywords appear in the chunk. This stage builds the rest.
+`eval/evaluate.py` scores search only. It started with 20 questions, judged by
+whether keywords appear in the chunk. This stage builds the rest.
+
+**First finding (2026-12-27):** scored by marked passages, the reranker makes the
+order worse. It moves the first full answer up for 3 of 48 questions and down for 16.
 
 | # | Item |
 |---|---|
-| 2.1 | A larger question set (about 60) that marks the exact passages that answer each question, and includes questions the book can't answer. **Written and checked**: `eval/questions_v2.json`, 64 questions. The harness doesn't use it yet |
-| 2.2 | recall@k and nDCG, which need those marked passages |
+| 2.1 | A larger question set (about 60) that marks the exact passages that answer each question, and includes questions the book can't answer. **Done**: `eval/questions_v2.json`, 64 questions |
+| 2.2 | recall@k and nDCG, which need those marked passages. **Done** |
 | 2.3 | Tokens, cost and time recorded for each step of a question |
 | 2.4 | Answers scored by a second language model acting as judge, saved separately from the search scores |
 | 2.5 | The judge checked against human labels |
