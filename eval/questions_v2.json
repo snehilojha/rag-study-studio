@@ -1,0 +1,1999 @@
+[
+  {
+    "id": "q01",
+    "kind": "book",
+    "question": "How does gradient descent minimize a function?",
+    "answer": "Pick a starting point, compute the gradient (the direction in which the function rises fastest), take a small step the opposite way, and repeat until the gradient is very small. It can stop at a local minimum, so you may re-run it from several starting points.",
+    "passages": [
+      {
+        "grade": "answers",
+        "page": 112,
+        "printed_page": "94",
+        "from": "Accordingly, one approach to maximizing",
+        "to": "as shown in Figure 8-1."
+      },
+      {
+        "grade": "answers",
+        "page": 115,
+        "printed_page": "97",
+        "from": "We’ll just pick a random starting point",
+        "to": "the gradient is very small:"
+      },
+      {
+        "grade": "helps",
+        "page": 111,
+        "printed_page": "93",
+        "from": "For functions like ours, the gradient",
+        "to": "most quickly increases."
+      },
+      {
+        "grade": "helps",
+        "page": 112,
+        "printed_page": "94",
+        "from": "If a function has a unique global minimum",
+        "to": "might go on forever."
+      },
+      {
+        "grade": "helps",
+        "page": 116,
+        "printed_page": "98",
+        "from": "In the general case, we have some target_fn",
+        "to": "errors as small as possible."
+      }
+    ],
+    "keywords": [
+      "gradient",
+      "minimize",
+      "step"
+    ]
+  },
+  {
+    "id": "q02",
+    "kind": "book",
+    "question": "What is Overfitting?",
+    "answer": "A model that does well on the data it was trained on but poorly on new data, because it learned noise or specific inputs instead of what is really predictive.",
+    "passages": [
+      {
+        "grade": "answers",
+        "page": 160,
+        "printed_page": "142",
+        "from": "A common danger in machine learning is overfitting",
+        "to": "predictive for the desired output."
+      },
+      {
+        "grade": "helps",
+        "page": 161,
+        "printed_page": "143",
+        "from": "The best fit degree 9",
+        "to": "miss them by a lot."
+      },
+      {
+        "grade": "helps",
+        "page": 165,
+        "printed_page": "147",
+        "from": "On the other hand, the degree 9 model",
+        "to": "This corresponds to overfitting."
+      }
+    ],
+    "keywords": [
+      "generalizes",
+      "noise",
+      "specific"
+    ]
+  },
+  {
+    "id": "q03",
+    "kind": "book",
+    "question": "What is statistical hypothesis testing?",
+    "answer": "Using statistics to decide whether to reject a null hypothesis (a default position, such as 'this coin is fair') when compared with an alternative hypothesis.",
+    "passages": [
+      {
+        "grade": "answers",
+        "page": 99,
+        "printed_page": "81",
+        "from": "Often, as data scientists, we’ll want to test whether",
+        "to": "as false or not."
+      },
+      {
+        "grade": "helps",
+        "page": 101,
+        "printed_page": "83",
+        "from": "We need to make a decision about significance",
+        "to": "exact significance we wanted."
+      },
+      {
+        "grade": "helps",
+        "page": 102,
+        "printed_page": "84",
+        "from": "An alternative way of thinking about the preceding test",
+        "to": "the one we actually observed."
+      }
+    ],
+    "keywords": [
+      "hypothesis",
+      "null",
+      "assumptions"
+    ]
+  },
+  {
+    "id": "q04",
+    "kind": "book",
+    "question": "explain the k-nearest neighbors?",
+    "answer": "A simple model that labels a new point by finding the k closest labelled points and letting them vote. It only needs a notion of distance and the assumption that close points are similar.",
+    "passages": [
+      {
+        "grade": "answers",
+        "page": 169,
+        "printed_page": "151",
+        "from": "Nearest neighbors is one of the simplest",
+        "to": "handful of points closest to it."
+      },
+      {
+        "grade": "answers",
+        "page": 170,
+        "printed_page": "152",
+        "from": "Let’s say we’ve picked a number k",
+        "to": "vote on the new output."
+      },
+      {
+        "grade": "helps",
+        "page": 169,
+        "printed_page": "151",
+        "from": "To the extent my behavior is influenced",
+        "to": "nearest neighbors classification."
+      },
+      {
+        "grade": "helps",
+        "page": 171,
+        "printed_page": "153",
+        "from": "With this function it’s easy to create a classifier:",
+        "to": "return majority_vote(k_nearest_labels)"
+      }
+    ],
+    "keywords": [
+      "nearest",
+      "neighbors",
+      "distance"
+    ]
+  },
+  {
+    "id": "q05",
+    "kind": "book",
+    "question": "What is naive bayes?",
+    "answer": "A classifier built on Bayes's Theorem that assumes each word's presence is independent of the others, given that a message is spam or not. The assumption is unrealistic, but it often works well and is used in real spam filters.",
+    "passages": [
+      {
+        "grade": "answers",
+        "page": 184,
+        "printed_page": "166",
+        "from": "The key to Naive Bayes is making",
+        "to": "used in actual spam filters."
+      },
+      {
+        "grade": "helps",
+        "page": 185,
+        "printed_page": "167",
+        "from": "The Naive Bayes assumption allows us",
+        "to": "for each vocabulary word."
+      },
+      {
+        "grade": "helps",
+        "page": 183,
+        "printed_page": "165",
+        "from": "Then Bayes’s Theorem tells us",
+        "to": "that are spam."
+      }
+    ],
+    "keywords": [
+      "bayes",
+      "conditional",
+      "naive"
+    ]
+  },
+  {
+    "id": "q06",
+    "kind": "book",
+    "question": "Define Decision trees and their use case?",
+    "answer": "A tree of questions where each path of answers leads to an outcome. They predict categories (classification) or numbers (regression), are easy to interpret, and handle numeric, categorical and missing attributes.",
+    "passages": [
+      {
+        "grade": "answers",
+        "page": 219,
+        "printed_page": "201",
+        "from": "Could you, he asks, use this data to build",
+        "to": "an outcome for each path"
+      },
+      {
+        "grade": "helps",
+        "page": 220,
+        "printed_page": "202",
+        "from": "Decision trees have a lot to recommend them.",
+        "to": "attributes are missing."
+      },
+      {
+        "grade": "helps",
+        "page": 221,
+        "printed_page": "203",
+        "from": "Most people divide decision trees",
+        "to": "make me sick?”"
+      }
+    ],
+    "keywords": [
+      "decision",
+      "tree",
+      "splitting"
+    ]
+  },
+  {
+    "id": "q07",
+    "kind": "book",
+    "question": "How to create desicion tree?",
+    "answer": "With the ID3 algorithm: if all the data has one label, make a leaf; if no attributes are left, make a leaf with the most common label; otherwise split on the attribute with the lowest partition entropy and repeat on each part.",
+    "passages": [
+      {
+        "grade": "answers",
+        "page": 224,
+        "printed_page": "206",
+        "from": "Our tree will consist of decision nodes",
+        "to": "using the remaining attributes"
+      },
+      {
+        "grade": "answers",
+        "page": 227,
+        "printed_page": "209",
+        "from": "All that’s left is to build the tree representation",
+        "to": "return (best_attribute, subtrees)"
+      },
+      {
+        "grade": "helps",
+        "page": 221,
+        "printed_page": "203",
+        "from": "In order to build a decision tree, we will need to decide",
+        "to": "in what order."
+      },
+      {
+        "grade": "helps",
+        "page": 225,
+        "printed_page": "207",
+        "from": "Let’s manually go through these steps",
+        "to": "partition with the least entropy."
+      }
+    ],
+    "keywords": [
+      "branching",
+      "node",
+      "leaf"
+    ]
+  },
+  {
+    "id": "q08",
+    "kind": "book",
+    "question": "What is Random forests?",
+    "answer": "Many decision trees that vote on the answer, which reduces overfitting. Each tree is trained on a bootstrap sample and chooses its splits from a random subset of attributes.",
+    "passages": [
+      {
+        "grade": "answers",
+        "page": 229,
+        "printed_page": "211",
+        "from": "Given how closely decision trees can fit",
+        "to": "vote on how to classify inputs:"
+      },
+      {
+        "grade": "helps",
+        "page": 229,
+        "printed_page": "211",
+        "from": "A second source of randomness involves",
+        "to": "produce an overall strong model."
+      },
+      {
+        "grade": "helps",
+        "page": 229,
+        "printed_page": "211",
+        "from": "One piece involves bootstrapping data",
+        "to": "bootstrap aggregating or bagging."
+      }
+    ],
+    "keywords": [
+      "bootstrap",
+      "bagging",
+      "ensemble"
+    ]
+  },
+  {
+    "id": "q09",
+    "kind": "book",
+    "question": "Explain Neural network?",
+    "answer": "A predictive model inspired by the brain: layers of artificial neurons, each doing a calculation on the outputs of the neurons feeding it. A typical one has an input layer, one or more hidden layers and an output layer.",
+    "passages": [
+      {
+        "grade": "answers",
+        "page": 231,
+        "printed_page": "213",
+        "from": "An artificial neural network (or neural network",
+        "to": "similar calculations over their inputs."
+      },
+      {
+        "grade": "answers",
+        "page": 233,
+        "printed_page": "215",
+        "from": "The topology of the brain is enormously",
+        "to": "produces the final outputs)."
+      },
+      {
+        "grade": "helps",
+        "page": 231,
+        "printed_page": "213",
+        "from": "Neural networks can solve a wide variety",
+        "to": "probably not the right choice."
+      }
+    ],
+    "keywords": [
+      "artificial",
+      "neural",
+      "neurons"
+    ]
+  },
+  {
+    "id": "q10",
+    "kind": "book",
+    "question": "Define clustering?",
+    "answer": "Unsupervised learning that groups unlabelled data into clusters of similar items.",
+    "passages": [
+      {
+        "grade": "answers",
+        "page": 244,
+        "printed_page": "226",
+        "from": "Our goal will be to identify clusters",
+        "to": "value for each cluster."
+      },
+      {
+        "grade": "helps",
+        "page": 243,
+        "printed_page": "225",
+        "from": "Unlike some of the problems we’ve looked at",
+        "to": "looking at the data underlying each one."
+      },
+      {
+        "grade": "helps",
+        "page": 244,
+        "printed_page": "226",
+        "from": "One of the simplest clustering methods",
+        "to": "return to step 2."
+      },
+      {
+        "grade": "helps",
+        "page": 251,
+        "printed_page": "233",
+        "from": "An alternative approach to clustering",
+        "to": "closest clusters and merge them."
+      },
+      {
+        "grade": "helps",
+        "page": 243,
+        "printed_page": "225",
+        "from": "Clustering, however, is an example",
+        "to": "but we ignore them)."
+      }
+    ],
+    "keywords": [
+      "unsupervised",
+      "clusters",
+      "k-means"
+    ]
+  },
+  {
+    "id": "q11",
+    "kind": "book",
+    "question": "Define Natural language processing?",
+    "answer": "Computational techniques that work with language. It's a broad field: the book's examples are word clouds, n-gram models and grammars, which can generate sentences, and topic modeling, which finds the common topics in a set of documents.",
+    "passages": [
+      {
+        "grade": "answers",
+        "page": 257,
+        "printed_page": "239",
+        "from": "Natural language processing (NLP) refers to",
+        "to": "both simple and not simple."
+      },
+      {
+        "grade": "helps",
+        "page": 259,
+        "printed_page": "241",
+        "from": "One approach is to start with a corpus of documents",
+        "to": "learn a statistical model of language."
+      },
+      {
+        "grade": "helps",
+        "page": 262,
+        "printed_page": "244",
+        "from": "A different approach to modeling language is with grammars",
+        "to": "generating acceptable sentences."
+      },
+      {
+        "grade": "helps",
+        "page": 264,
+        "printed_page": "246",
+        "from": "Using data science to generate text is a neat trick",
+        "to": "understand text is more magical."
+      },
+      {
+        "grade": "helps",
+        "page": 266,
+        "printed_page": "248",
+        "from": "A more sophisticated approach to understanding our users’ interests",
+        "to": "common topics in a set of documents."
+      }
+    ],
+    "keywords": [
+      "grammar",
+      "nlp",
+      "processing"
+    ],
+    "note": "The book defines it in one sentence. An answer must have that definition; the examples are a bonus."
+  },
+  {
+    "id": "q12",
+    "kind": "book",
+    "question": "Define latent dirichlet analysis?",
+    "answer": "A technique for finding common topics in a set of documents. It assumes each document is a mix of topics, and that each word came from picking a topic and then a word from that topic.",
+    "passages": [
+      {
+        "grade": "answers",
+        "page": 266,
+        "printed_page": "248",
+        "from": "A technique called Latent Dirichlet Analysis",
+        "to": "topic’s distribution of words)."
+      },
+      {
+        "grade": "helps",
+        "page": 266,
+        "printed_page": "248",
+        "from": "This is where Gibbs sampling comes into play.",
+        "to": "document-topic distribution."
+      }
+    ],
+    "keywords": [
+      "topic",
+      "modeling",
+      "probabilistic"
+    ]
+  },
+  {
+    "id": "q13",
+    "kind": "book",
+    "question": "what is network analysis?",
+    "answer": "Studying problems as networks: nodes joined by edges, which can be undirected (friendships) or directed (web links).",
+    "passages": [
+      {
+        "grade": "answers",
+        "page": 273,
+        "printed_page": "255",
+        "from": "Many interesting data problems can be",
+        "to": "both kinds of networks."
+      }
+    ],
+    "keywords": [
+      "graph",
+      "nodes",
+      "edges"
+    ]
+  },
+  {
+    "id": "q14",
+    "kind": "book",
+    "question": "Define degree centrality?",
+    "answer": "How many connections a node has. It's easy to calculate, but doesn't always match our sense of who is most central.",
+    "passages": [
+      {
+        "grade": "answers",
+        "page": 23,
+        "printed_page": "5",
+        "from": "It’s also easy to find the most connected",
+        "to": "Thor should be more central."
+      },
+      {
+        "grade": "helps",
+        "page": 274,
+        "printed_page": "256",
+        "from": "When we left off we were dissatisfied",
+        "to": "key connectors of the network."
+      },
+      {
+        "grade": "helps",
+        "page": 273,
+        "printed_page": "255",
+        "from": "In Chapter 1, we computed the key connectors",
+        "to": "number of friends each user had."
+      }
+    ],
+    "keywords": [
+      "nodes",
+      "connections",
+      "degree"
+    ]
+  },
+  {
+    "id": "q15",
+    "kind": "book",
+    "question": "Define betweenness centrality?",
+    "answer": "It scores a node by how often it lies on the shortest paths between other pairs of nodes, adding up the share of those paths that pass through it.",
+    "passages": [
+      {
+        "grade": "answers",
+        "page": 274,
+        "printed_page": "256",
+        "from": "An alternative metric is betweenness centrality",
+        "to": "many of those shortest paths pass through Thor."
+      },
+      {
+        "grade": "helps",
+        "page": 276,
+        "printed_page": "258",
+        "from": "For every pair of nodes i and j, we know",
+        "to": "each node on that path:"
+      },
+      {
+        "grade": "helps",
+        "page": 277,
+        "printed_page": "259",
+        "from": "users 0 and 9 have centrality 0",
+        "to": "the numbers for other nodes."
+      }
+    ],
+    "keywords": [
+      "paths",
+      "shortest",
+      "critical"
+    ]
+  },
+  {
+    "id": "q16",
+    "kind": "book",
+    "question": "Define eigenvector centrality?",
+    "answer": "A node is central if it is connected to nodes that are themselves central: each node's score is a constant multiple of the sum of its neighbours' scores.",
+    "passages": [
+      {
+        "grade": "answers",
+        "page": 281,
+        "printed_page": "263",
+        "from": "Users with high eigenvector centrality should be",
+        "to": "themselves have high centrality."
+      },
+      {
+        "grade": "answers",
+        "page": 281,
+        "printed_page": "263",
+        "from": "In other words, eigenvector centralities are numbers",
+        "to": "breaking out of the circularity."
+      },
+      {
+        "grade": "helps",
+        "page": 282,
+        "printed_page": "264",
+        "from": "It starts by assigning each node a random centrality.",
+        "to": "to have magnitude 1."
+      },
+      {
+        "grade": "helps",
+        "page": 280,
+        "printed_page": "262",
+        "from": "The eigenvector centrality for each user is then",
+        "to": "find_eigenvector (Figure 21-4):"
+      },
+      {
+        "grade": "helps",
+        "page": 279,
+        "printed_page": "261",
+        "from": "It’s possible that, for some matrix A",
+        "to": "multiplier an eigenvalue."
+      }
+    ],
+    "keywords": [
+      "eigenvector",
+      "connections",
+      "matrix"
+    ]
+  },
+  {
+    "id": "q17",
+    "kind": "book",
+    "question": "What are recommended ways to avoid overfitting in decision trees?",
+    "answer": "Use a random forest (many trees, trained on different samples and attributes, that vote), and avoid or bucket attributes with many possible values, such as Social Security numbers.",
+    "passages": [
+      {
+        "grade": "answers",
+        "page": 229,
+        "printed_page": "211",
+        "from": "Given how closely decision trees can fit",
+        "to": "vote on how to classify inputs:"
+      },
+      {
+        "grade": "answers",
+        "page": 224,
+        "printed_page": "206",
+        "from": "One problem with this approach is that partitioning",
+        "to": "when creating decision trees."
+      },
+      {
+        "grade": "helps",
+        "page": 220,
+        "printed_page": "202",
+        "from": "More important, it is very easy",
+        "to": "ways to address this."
+      },
+      {
+        "grade": "helps",
+        "page": 229,
+        "printed_page": "211",
+        "from": "One piece involves bootstrapping data",
+        "to": "bootstrap aggregating or bagging."
+      },
+      {
+        "grade": "helps",
+        "page": 229,
+        "printed_page": "211",
+        "from": "A second source of randomness involves",
+        "to": "produce an overall strong model."
+      },
+      {
+        "grade": "helps",
+        "page": 229,
+        "printed_page": "211",
+        "from": "As always, if we were really trying",
+        "to": "train/validation/test subsets."
+      },
+      {
+        "grade": "helps",
+        "page": 165,
+        "printed_page": "147",
+        "from": "If your model has high variance",
+        "to": "obtain more data (if you can)."
+      }
+    ],
+    "keywords": [
+      "pruning",
+      "depth",
+      "validation"
+    ],
+    "note": "The old keywords include \"pruning\", which the book never mentions."
+  },
+  {
+    "id": "q18",
+    "kind": "book",
+    "question": "what is linear regression?",
+    "answer": "A model that predicts y as a straight-line function of x (beta times x plus alpha, plus an error), with alpha and beta chosen to make the sum of squared errors as small as possible.",
+    "passages": [
+      {
+        "grade": "answers",
+        "page": 191,
+        "printed_page": "173",
+        "from": "Since you found a pretty strong linear relationship",
+        "to": "not accounted for by this simple model."
+      },
+      {
+        "grade": "helps",
+        "page": 191,
+        "printed_page": "173",
+        "from": "For most applications, knowing that such",
+        "to": "use simple linear regression."
+      },
+      {
+        "grade": "helps",
+        "page": 197,
+        "printed_page": "179",
+        "from": "Now imagine that each input",
+        "to": "multiple regression model assumes that:"
+      },
+      {
+        "grade": "helps",
+        "page": 192,
+        "printed_page": "174",
+        "from": "The least squares solution is to choose",
+        "to": "as small as possible."
+      }
+    ],
+    "keywords": [
+      "linear",
+      "regression",
+      "coefficient"
+    ]
+  },
+  {
+    "id": "q19",
+    "kind": "book",
+    "question": "Define collaborative filtering?",
+    "answer": "Recommending things based on similarity in people's interests: user-based finds similar users and suggests what they like; item-based finds items similar to the ones you already like.",
+    "passages": [
+      {
+        "grade": "answers",
+        "page": 287,
+        "printed_page": "269",
+        "from": "User-Based Collaborative Filtering One way of taking",
+        "to": "those users are interested in."
+      },
+      {
+        "grade": "answers",
+        "page": 290,
+        "printed_page": "272",
+        "from": "Item-Based Collaborative Filtering An alternative approach",
+        "to": "similar to her current interests."
+      },
+      {
+        "grade": "helps",
+        "page": 289,
+        "printed_page": "271",
+        "from": "For each interest, we can just add up",
+        "to": "other users interested in it:"
+      },
+      {
+        "grade": "helps",
+        "page": 291,
+        "printed_page": "273",
+        "from": "Now we can create recommendations for a user",
+        "to": "interests similar to his:"
+      }
+    ],
+    "keywords": [
+      "users",
+      "items",
+      "similarities"
+    ]
+  },
+  {
+    "id": "q20",
+    "kind": "book",
+    "question": "Define logistic regression?",
+    "answer": "A model for yes/no outcomes. It passes a linear combination of the inputs through the logistic function to get a value between 0 and 1, and is fitted by maximizing the likelihood.",
+    "passages": [
+      {
+        "grade": "answers",
+        "page": 210,
+        "printed_page": "192",
+        "from": "What we’d like instead is for large positive",
+        "to": "closer and closer to 0."
+      },
+      {
+        "grade": "helps",
+        "page": 209,
+        "printed_page": "191",
+        "from": "We’d like for our predicted outputs to be 0 or 1",
+        "to": "our predictions were negative."
+      },
+      {
+        "grade": "helps",
+        "page": 211,
+        "printed_page": "193",
+        "from": "where f is the logistic function.",
+        "to": "maximize the likelihood directly."
+      },
+      {
+        "grade": "helps",
+        "page": 211,
+        "printed_page": "193",
+        "from": "Given some β, our model says that each",
+        "to": "0 with probability"
+      }
+    ],
+    "keywords": [
+      "logistic",
+      "regression",
+      "sigmoid"
+    ]
+  },
+  {
+    "id": "q21",
+    "kind": "book",
+    "question": "Why is the median better than the mean when there are outliers?",
+    "answer": "The mean depends on every value, so one extreme value can pull it a long way. The median only depends on the middle of the data, so it stays the same.",
+    "passages": [
+      {
+        "grade": "answers",
+        "page": 78,
+        "printed_page": "60",
+        "from": "At the same time, the mean is very sensitive",
+        "to": "(and outlier) Michael Jordan."
+      },
+      {
+        "grade": "helps",
+        "page": 77,
+        "printed_page": "59",
+        "from": "Notice that—unlike the mean—the median",
+        "to": "so does the median."
+      }
+    ]
+  },
+  {
+    "id": "q22",
+    "kind": "book",
+    "question": "If two things are strongly correlated, does that mean one causes the other?",
+    "answer": "No. x may cause y, y may cause x, each may cause the other, a third factor may cause both, or it may mean nothing. Randomized trials give more confidence about cause.",
+    "passages": [
+      {
+        "grade": "answers",
+        "page": 85,
+        "printed_page": "67",
+        "from": "if x and y are strongly correlated",
+        "to": "it might mean nothing."
+      },
+      {
+        "grade": "helps",
+        "page": 85,
+        "printed_page": "67",
+        "from": "One way to feel more confident about causality",
+        "to": "causing the different outcomes."
+      }
+    ]
+  },
+  {
+    "id": "q23",
+    "kind": "book",
+    "question": "What is Simpson's paradox?",
+    "answer": "When a correlation is misleading, or even reverses, because a confounding variable was ignored. In the book, West Coast users look friendlier until you account for PhDs.",
+    "passages": [
+      {
+        "grade": "answers",
+        "page": 83,
+        "printed_page": "65",
+        "from": "One not uncommon surprise when analyzing data",
+        "to": "confounding variables are ignored."
+      },
+      {
+        "grade": "answers",
+        "page": 84,
+        "printed_page": "66",
+        "from": "When playing with the data you discover",
+        "to": "more heavily toward PhD types."
+      },
+      {
+        "grade": "helps",
+        "page": 84,
+        "printed_page": "66",
+        "from": "The key issue is that correlation is measuring",
+        "to": "possible confounding factors."
+      }
+    ]
+  },
+  {
+    "id": "q24",
+    "kind": "book",
+    "question": "A test for a rare disease is 99% accurate and mine came back positive. Do I probably have it?",
+    "answer": "Probably not. If 1 in 10,000 people have the disease, less than 1% of those who test positive have it, because false positives from healthy people far outnumber the true positives. This assumes people are tested more or less at random; if you were tested because of symptoms, the chance is likely a lot higher.",
+    "passages": [
+      {
+        "grade": "answers",
+        "page": 90,
+        "printed_page": "72",
+        "from": "Imagine a certain disease that affects",
+        "to": "actually have the disease."
+      },
+      {
+        "grade": "answers",
+        "page": 91,
+        "printed_page": "73",
+        "from": "A more intuitive way to see this",
+        "to": "testers to actually have the disease."
+      },
+      {
+        "grade": "helps",
+        "page": 90,
+        "printed_page": "72",
+        "from": "Bayes’s Theorem, which is a way of",
+        "to": "conditional on E occurring."
+      },
+      {
+        "grade": "helps",
+        "page": 91,
+        "printed_page": "73",
+        "from": "This assumes that people take the test more",
+        "to": "would likely be a lot higher."
+      }
+    ]
+  },
+  {
+    "id": "q25",
+    "kind": "book",
+    "question": "What does the central limit theorem say?",
+    "answer": "The average of a large number of independent, identically distributed random variables is approximately normally distributed.",
+    "passages": [
+      {
+        "grade": "answers",
+        "page": 96,
+        "printed_page": "78",
+        "from": "One reason the normal distribution is so useful",
+        "to": "itself approximately normally distributed."
+      },
+      {
+        "grade": "helps",
+        "page": 97,
+        "printed_page": "79",
+        "from": "The central limit theorem says that as n gets large",
+        "to": "easily see the resemblance:"
+      },
+      {
+        "grade": "helps",
+        "page": 104,
+        "printed_page": "86",
+        "from": "Well, if we knew the exact value of p",
+        "to": "with mean p and standard deviation:"
+      }
+    ]
+  },
+  {
+    "id": "q26",
+    "kind": "book",
+    "question": "What is p-hacking and how do I avoid it?",
+    "answer": "Testing enough hypotheses, or removing the right outliers, until something looks significant. Choose your hypotheses before looking at the data, clean the data without them in mind, and don't let p-values replace common sense.",
+    "passages": [
+      {
+        "grade": "answers",
+        "page": 105,
+        "printed_page": "87",
+        "from": "What this means is that if you’re setting",
+        "to": "not substitutes for common sense."
+      },
+      {
+        "grade": "helps",
+        "page": 104,
+        "printed_page": "86",
+        "from": "A procedure that erroneously rejects the null",
+        "to": "erroneously reject the null hypothesis:"
+      }
+    ]
+  },
+  {
+    "id": "q27",
+    "kind": "book",
+    "question": "How can I tell if one ad really got more clicks than another or it was just luck?",
+    "answer": "Treat each view as a Bernoulli trial, estimate each ad's click rate and standard deviation, and test the null hypothesis that the rates are equal. 200 against 180 clicks per 1,000 views isn't conclusive; 200 against 150 is (probability 0.003).",
+    "passages": [
+      {
+        "grade": "answers",
+        "page": 106,
+        "printed_page": "88",
+        "from": "This means we can test the null hypothesis that",
+        "to": "approximately be a standard normal."
+      },
+      {
+        "grade": "answers",
+        "page": 106,
+        "printed_page": "88",
+        "from": "For example, if “tastes great” gets 200 clicks",
+        "to": "if the ads were equally effective."
+      },
+      {
+        "grade": "helps",
+        "page": 105,
+        "printed_page": "87",
+        "from": "Here’s where you’d use statistical inference.",
+        "to": "probability that someone clicks ad A."
+      }
+    ]
+  },
+  {
+    "id": "q28",
+    "kind": "book",
+    "question": "What's the difference between batch and stochastic gradient descent?",
+    "answer": "Batch looks at the whole data set for every step, which is slow. Stochastic takes a step for one data point at a time, cycling through the data in random order, and is usually a lot faster.",
+    "passages": [
+      {
+        "grade": "answers",
+        "page": 117,
+        "printed_page": "99",
+        "from": "We called it minimize_batch because",
+        "to": "only looks at one data point at a time."
+      },
+      {
+        "grade": "answers",
+        "page": 117,
+        "printed_page": "99",
+        "from": "Using the previous batch approach, each gradient step",
+        "to": "reaches a stopping point."
+      },
+      {
+        "grade": "helps",
+        "page": 118,
+        "printed_page": "100",
+        "from": "The stochastic version will typically be",
+        "to": "faster than the batch version."
+      }
+    ]
+  },
+  {
+    "id": "q29",
+    "kind": "book",
+    "question": "How should I pick the step size for gradient descent?",
+    "answer": "It's more art than science: use a fixed size, shrink it over time, or at each step try several sizes and keep the one that gives the smallest value.",
+    "passages": [
+      {
+        "grade": "answers",
+        "page": 115,
+        "printed_page": "97",
+        "from": "Although the rationale for moving against",
+        "to": "smallest value of the objective function:"
+      },
+      {
+        "grade": "helps",
+        "page": 118,
+        "printed_page": "100",
+        "from": "This approach leaves the possibility that we might circle",
+        "to": "and eventually quit:"
+      },
+      {
+        "grade": "helps",
+        "page": 116,
+        "printed_page": "98",
+        "from": "def minimize_batch(target_fn",
+        "to": "for step_size in step_sizes]"
+      },
+      {
+        "grade": "helps",
+        "page": 117,
+        "printed_page": "99",
+        "from": "# choose the one that minimizes the error",
+        "to": "theta, value = next_theta, next_value"
+      }
+    ]
+  },
+  {
+    "id": "q30",
+    "kind": "book",
+    "question": "Why isn't accuracy a good way to judge a model?",
+    "answer": "Accuracy can be high for a useless model when the thing you predict is rare: predicting leukemia only for babies named Luke is over 98% accurate. Look at precision and recall together instead.",
+    "passages": [
+      {
+        "grade": "answers",
+        "page": 163,
+        "printed_page": "145",
+        "from": "My lawyer has convinced me the test is unpatentable",
+        "to": "how good a model is."
+      },
+      {
+        "grade": "answers",
+        "page": 164,
+        "printed_page": "146",
+        "from": "accuracy is defined as the fraction",
+        "to": "combination of precision and recall"
+      },
+      {
+        "grade": "helps",
+        "page": 164,
+        "printed_page": "146",
+        "from": "Precision measures how accurate our positive",
+        "to": "terrible model."
+      },
+      {
+        "grade": "helps",
+        "page": 164,
+        "printed_page": "146",
+        "from": "Usually the choice of a model involves",
+        "to": "low recall and a high precision."
+      },
+      {
+        "grade": "helps",
+        "page": 163,
+        "printed_page": "145",
+        "from": "These days approximately 5",
+        "to": "14 out of every 1,000 people"
+      }
+    ]
+  },
+  {
+    "id": "q31",
+    "kind": "book",
+    "question": "My model does badly even on the training data. Will collecting more data fix it?",
+    "answer": "No. That is high bias (underfitting), and more data doesn't help with bias. Try adding more features. More data helps with high variance.",
+    "passages": [
+      {
+        "grade": "answers",
+        "page": 166,
+        "printed_page": "148",
+        "from": "On the other hand, more data won’t help with bias.",
+        "to": "throwing more data at it won’t help."
+      },
+      {
+        "grade": "helps",
+        "page": 161,
+        "printed_page": "143",
+        "from": "The other side of this is underfitting",
+        "to": "looking for a better one."
+      },
+      {
+        "grade": "helps",
+        "page": 165,
+        "printed_page": "147",
+        "from": "If your model has high variance",
+        "to": "obtain more data (if you can)."
+      },
+      {
+        "grade": "helps",
+        "page": 165,
+        "printed_page": "147",
+        "from": "If your model has high bias",
+        "to": "one thing to try is adding more features."
+      }
+    ]
+  },
+  {
+    "id": "q32",
+    "kind": "book",
+    "question": "Why does k-nearest neighbors get worse when there are lots of features?",
+    "answer": "The curse of dimensionality: with many dimensions, points are far apart and the closest ones aren't much closer than average, so being close means little. Reduce the dimensions first.",
+    "passages": [
+      {
+        "grade": "answers",
+        "page": 174,
+        "printed_page": "156",
+        "from": "k-nearest neighbors runs into trouble",
+        "to": "close to one another at all."
+      },
+      {
+        "grade": "answers",
+        "page": 178,
+        "printed_page": "160",
+        "from": "In low-dimensional data sets, the closest points",
+        "to": "much lower-dimensional)."
+      },
+      {
+        "grade": "helps",
+        "page": 180,
+        "printed_page": "162",
+        "from": "In more dimensions—unless you get exponentially",
+        "to": "dimensionality reduction first."
+      }
+    ]
+  },
+  {
+    "id": "q33",
+    "kind": "book",
+    "question": "What if a word never appears in the spam training messages? How does Naive Bayes handle that?",
+    "answer": "Its estimated spam probability would be 0, so any message containing it would always be scored as not spam. Smoothing fixes this by adding a pseudocount k, as if you'd also seen k spams with the word and k without.",
+    "passages": [
+      {
+        "grade": "answers",
+        "page": 185,
+        "printed_page": "167",
+        "from": "This causes a big problem, though.",
+        "to": "messages that contain the word “data.”"
+      },
+      {
+        "grade": "helps",
+        "page": 186,
+        "printed_page": "168",
+        "from": "Our next step is to turn these counts into",
+        "to": "in counts.iteritems()]"
+      }
+    ]
+  },
+  {
+    "id": "q34",
+    "kind": "book",
+    "question": "What does an R-squared of 0 tell me about my model?",
+    "answer": "It does no better than always predicting the mean. R-squared is the share of the variation the model captures, from 0 to 1 for a least squares model.",
+    "passages": [
+      {
+        "grade": "answers",
+        "page": 194,
+        "printed_page": "176",
+        "from": "One linear model we could have chosen",
+        "to": "better than just predicting the mean."
+      },
+      {
+        "grade": "helps",
+        "page": 193,
+        "printed_page": "175",
+        "from": "A common measure is the coefficient of determination",
+        "to": "captured by the model:"
+      },
+      {
+        "grade": "helps",
+        "page": 194,
+        "printed_page": "176",
+        "from": "And the sum of squared errors must be at least 0",
+        "to": "the better our model fits the data."
+      }
+    ]
+  },
+  {
+    "id": "q35",
+    "kind": "book",
+    "question": "Ridge vs lasso: what's the difference?",
+    "answer": "Ridge penalizes the sum of squared coefficients and shrinks them all. Lasso tends to force some coefficients to exactly zero, which suits sparse models, but it can't be solved with gradient descent.",
+    "passages": [
+      {
+        "grade": "answers",
+        "page": 206,
+        "printed_page": "188",
+        "from": "Another approach is lasso regression",
+        "to": "solve it from scratch."
+      },
+      {
+        "grade": "helps",
+        "page": 204,
+        "printed_page": "186",
+        "from": "Regularization is an approach in which",
+        "to": "discourage large coefficients."
+      },
+      {
+        "grade": "helps",
+        "page": 205,
+        "printed_page": "187",
+        "from": "As we increase alpha, the goodness of fit",
+        "to": "beta gets smaller:"
+      },
+      {
+        "grade": "helps",
+        "page": 204,
+        "printed_page": "186",
+        "from": "For example, in ridge regression",
+        "to": "the constant term.)"
+      }
+    ]
+  },
+  {
+    "id": "q36",
+    "kind": "book",
+    "question": "Can a single perceptron do XOR? If not, what do I need?",
+    "answer": "No, it can't be done with one perceptron. A network with a hidden layer can: it combines an AND neuron and an OR neuron into 'or, but not and'.",
+    "passages": [
+      {
+        "grade": "answers",
+        "page": 235,
+        "printed_page": "217",
+        "from": "Now it’s easy to build the XOR gate",
+        "to": "which is precisely XOR (Figure 18-3)."
+      },
+      {
+        "grade": "helps",
+        "page": 233,
+        "printed_page": "215",
+        "from": "However, there are some problems that simply can’t",
+        "to": "more-complicated neural networks."
+      }
+    ]
+  },
+  {
+    "id": "q37",
+    "kind": "book",
+    "question": "How does backpropagation train a network?",
+    "answer": "Run the input forward, measure each output's error, adjust the output weights down the gradient of that error, pass the errors back to the hidden layer, and adjust its weights the same way. Repeat until it converges.",
+    "passages": [
+      {
+        "grade": "answers",
+        "page": 236,
+        "printed_page": "218",
+        "from": "One popular approach is an algorithm called backpropagation",
+        "to": "hidden layer’s weights in the same manner."
+      },
+      {
+        "grade": "helps",
+        "page": 237,
+        "printed_page": "219",
+        "from": "This is pretty much doing the same thing",
+        "to": "kind of a pain."
+      },
+      {
+        "grade": "helps",
+        "page": 237,
+        "printed_page": "219",
+        "from": "def backpropagate(network",
+        "to": "hidden_deltas[i] * input"
+      }
+    ]
+  },
+  {
+    "id": "q38",
+    "kind": "book",
+    "question": "How do I choose the number of clusters for k-means?",
+    "answer": "Plot the total squared error (each point to its cluster's mean) for different values of k, and pick the k where the graph bends.",
+    "passages": [
+      {
+        "grade": "answers",
+        "page": 248,
+        "printed_page": "230",
+        "from": "There is a wide variety of ways to choose a k.",
+        "to": "where the graph “bends”:"
+      },
+      {
+        "grade": "helps",
+        "page": 249,
+        "printed_page": "231",
+        "from": "Looking at Figure 19-4",
+        "to": "number of clusters."
+      },
+      {
+        "grade": "helps",
+        "page": 248,
+        "printed_page": "230",
+        "from": "def squared_clustering_errors(inputs, k):",
+        "to": "Total Error vs. # of Clusters"
+      }
+    ]
+  },
+  {
+    "id": "q39",
+    "kind": "book",
+    "question": "How does PageRank decide who is important?",
+    "answer": "Endorsements count for more when they come from people who are well endorsed. Rank starts equal; at each step most of a node's rank is shared among those it links to, and the rest is spread evenly over everyone.",
+    "passages": [
+      {
+        "grade": "answers",
+        "page": 283,
+        "printed_page": "265",
+        "from": "A better metric would take into account who endorses",
+        "to": "distributed evenly among all nodes."
+      },
+      {
+        "grade": "helps",
+        "page": 284,
+        "printed_page": "266",
+        "from": "Even though he has fewer endorsements",
+        "to": "rank with anyone else."
+      },
+      {
+        "grade": "helps",
+        "page": 283,
+        "printed_page": "265",
+        "from": "def page_rank(users",
+        "to": "len(user[\"endorses\"])"
+      }
+    ]
+  },
+  {
+    "id": "q40",
+    "kind": "book",
+    "question": "What's the difference between an INNER JOIN and a LEFT JOIN?",
+    "answer": "INNER JOIN returns only the matching combinations of rows. LEFT JOIN also returns every left-table row with no match, with NULLs for the right table's fields.",
+    "passages": [
+      {
+        "grade": "answers",
+        "page": 302,
+        "printed_page": "284",
+        "from": "This is an INNER JOIN, which returns",
+        "to": "right table are all NULL)."
+      },
+      {
+        "grade": "helps",
+        "page": 302,
+        "printed_page": "284",
+        "from": "The LEFT JOIN ensures that users with no interests",
+        "to": "values that are non-NULL."
+      },
+      {
+        "grade": "helps",
+        "page": 301,
+        "printed_page": "283",
+        "from": "A JOIN combines rows in the left table",
+        "to": "how we specify the join."
+      }
+    ]
+  },
+  {
+    "id": "q41",
+    "kind": "book",
+    "question": "How do indexes make a database faster?",
+    "answer": "They let the database find matching rows directly instead of checking every row, which speeds up lookups and joins. A unique index also blocks duplicate values.",
+    "passages": [
+      {
+        "grade": "answers",
+        "page": 304,
+        "printed_page": "286",
+        "from": "Indexes solve all these problems.",
+        "to": "insert a duplicate."
+      },
+      {
+        "grade": "helps",
+        "page": 304,
+        "printed_page": "286",
+        "from": "Each table in a database can have",
+        "to": "combinations of columns."
+      },
+      {
+        "grade": "helps",
+        "page": 303,
+        "printed_page": "285",
+        "from": "To find rows containing a specific value",
+        "to": "can take a very long time."
+      },
+      {
+        "grade": "helps",
+        "page": 304,
+        "printed_page": "286",
+        "from": "For each row in the left table, it inspects",
+        "to": "take approximately forever."
+      }
+    ]
+  },
+  {
+    "id": "q42",
+    "kind": "book",
+    "question": "What are the steps of MapReduce?",
+    "answer": "A mapper turns each item into key-value pairs, pairs with the same key are collected together, and a reducer turns each group into an output.",
+    "passages": [
+      {
+        "grade": "answers",
+        "page": 307,
+        "printed_page": "289",
+        "from": "A basic version of the MapReduce algorithm",
+        "to": "values for the corresponding key."
+      },
+      {
+        "grade": "answers",
+        "page": 309,
+        "printed_page": "291",
+        "from": "With the right infrastructure (and glossing",
+        "to": "Return each (key, output) pair."
+      },
+      {
+        "grade": "helps",
+        "page": 308,
+        "printed_page": "290",
+        "from": "First, we need a function that turns a document",
+        "to": "feed them to wc_reducer."
+      },
+      {
+        "grade": "helps",
+        "page": 310,
+        "printed_page": "292",
+        "from": "This means that with a couple of changes",
+        "to": "for output in reducer(key,values)]"
+      }
+    ]
+  },
+  {
+    "id": "q43",
+    "kind": "book",
+    "question": "how can i loop over a million numbers in python without running out of memory",
+    "answer": "Use a generator, which produces values one at a time as they're needed: write a function with yield, use a for comprehension in parentheses, or use xrange in Python 2.",
+    "passages": [
+      {
+        "grade": "answers",
+        "page": 46,
+        "printed_page": "28",
+        "from": "A problem with lists is that they can easily",
+        "to": "functions and the yield operator:"
+      },
+      {
+        "grade": "answers",
+        "page": 46,
+        "printed_page": "28",
+        "from": "def lazy_range(n):",
+        "to": "range itself is lazy.)"
+      },
+      {
+        "grade": "helps",
+        "page": 46,
+        "printed_page": "28",
+        "from": "A second way to create generators",
+        "to": "comprehensions wrapped in parentheses:"
+      }
+    ]
+  },
+  {
+    "id": "q44",
+    "kind": "book",
+    "question": "whats the easiest way to count words in python",
+    "answer": "Use a Counter, which turns a sequence of words into counts; most_common gives the most frequent ones.",
+    "passages": [
+      {
+        "grade": "answers",
+        "page": 42,
+        "printed_page": "24",
+        "from": "A Counter turns a sequence of values into",
+        "to": "method that is frequently useful:"
+      },
+      {
+        "grade": "answers",
+        "page": 30,
+        "printed_page": "12",
+        "from": "One simple (if not particularly exciting) way",
+        "to": "for word in interest.lower().split())"
+      },
+      {
+        "grade": "answers",
+        "page": 122,
+        "printed_page": "104",
+        "from": "Similarly, here’s a script that counts the words",
+        "to": "skip empty 'words'"
+      },
+      {
+        "grade": "answers",
+        "page": 308,
+        "printed_page": "290",
+        "from": "When you had a few hundred users this was",
+        "to": "for word in tokenize(document))"
+      },
+      {
+        "grade": "helps",
+        "page": 40,
+        "printed_page": "22",
+        "from": "Imagine that you’re trying to count the words",
+        "to": "# int() produces 0 for word in document: word_counts[word] += 1"
+      }
+    ]
+  },
+  {
+    "id": "q45",
+    "kind": "book",
+    "question": "Which version of Python does the book use, and why?",
+    "answer": "Python 2.7. Python 3 isn't backward-compatible, and many important libraries only worked well with 2.7 when the book was written.",
+    "passages": [
+      {
+        "grade": "answers",
+        "page": 33,
+        "printed_page": "15",
+        "from": "As I write this, the latest version of Python",
+        "to": "Make sure to get that version."
+      },
+      {
+        "grade": "helps",
+        "page": 36,
+        "printed_page": "18",
+        "from": "Python 2.7 uses integer division by default",
+        "to": "uses this new-style division."
+      }
+    ]
+  },
+  {
+    "id": "q46",
+    "kind": "book",
+    "question": "Does the y-axis of a bar chart have to start at 0?",
+    "answer": "It should. Not starting at 0 is considered especially bad form, because it's an easy way to mislead people.",
+    "passages": [
+      {
+        "grade": "answers",
+        "page": 59,
+        "printed_page": "41",
+        "from": "When creating bar charts it is considered",
+        "to": "easy way to mislead people"
+      },
+      {
+        "grade": "helps",
+        "page": 60,
+        "printed_page": "42",
+        "from": "In Figure 3-5, we use more-sensible axes",
+        "to": "far less impressive:"
+      }
+    ]
+  },
+  {
+    "id": "q47",
+    "kind": "book",
+    "question": "My columns are in different units, like height in inches and weight in pounds. Does that matter for finding similar people?",
+    "answer": "Yes. Changing inches to centimetres can change who is nearest. Rescale each column to mean 0 and standard deviation 1, so units don't matter.",
+    "passages": [
+      {
+        "grade": "answers",
+        "page": 151,
+        "printed_page": "133",
+        "from": "If we measure height in inches, then B’s",
+        "to": "standard deviations from the mean.”"
+      },
+      {
+        "grade": "helps",
+        "page": 150,
+        "printed_page": "132",
+        "from": "Many techniques are sensitive to the scale",
+        "to": "notion of distance between points."
+      },
+      {
+        "grade": "helps",
+        "page": 151,
+        "printed_page": "133",
+        "from": "def rescale(data_matrix):",
+        "to": "num_cols, rescaled)"
+      },
+      {
+        "grade": "helps",
+        "page": 174,
+        "printed_page": "156",
+        "from": "Here our dimensions are roughly comparable",
+        "to": "as we did in “Rescaling”"
+      }
+    ]
+  },
+  {
+    "id": "q48",
+    "kind": "book",
+    "question": "Which libraries should I use instead of writing everything from scratch?",
+    "answer": "NumPy for arrays and matrices, pandas for working with data sets, and scikit-learn for machine learning. For charts, matplotlib and seaborn.",
+    "passages": [
+      {
+        "grade": "answers",
+        "page": 319,
+        "printed_page": "301",
+        "from": "NumPy (for “Numeric Python”)",
+        "to": "what machine learning can do)."
+      },
+      {
+        "grade": "answers",
+        "page": 14,
+        "printed_page": "xii",
+        "from": "There are lots and lots of data science libraries",
+        "to": "great for doing data science."
+      },
+      {
+        "grade": "helps",
+        "page": 318,
+        "printed_page": "300",
+        "from": "Implementing things “from scratch” is great",
+        "to": "solidly implement the fundamentals."
+      },
+      {
+        "grade": "helps",
+        "page": 71,
+        "printed_page": "53",
+        "from": "In production code, you would want to use",
+        "to": "arithmetic operations included."
+      },
+      {
+        "grade": "helps",
+        "page": 319,
+        "printed_page": "301",
+        "from": "The matplotlib charts we’ve been creating",
+        "to": "makes matplotlib more attractive."
+      }
+    ]
+  },
+  {
+    "id": "q49",
+    "kind": "follow_up",
+    "question": "Can you show me the code for it?",
+    "history": [
+      {
+        "question": "What is gradient descent?",
+        "answer": "A way to minimize a function by repeatedly taking small steps against its gradient."
+      }
+    ],
+    "full_question": "Show me the code for gradient descent",
+    "answer": "The minimize_batch function: start from theta_0, compute the gradient, try several step sizes, keep the best, and stop when the improvement is smaller than the tolerance. The shorter version is fine too: start at a random point and keep taking small steps against the gradient until the point stops moving.",
+    "passages": [
+      {
+        "grade": "answers",
+        "page": 116,
+        "printed_page": "98",
+        "from": "def minimize_batch(target_fn",
+        "to": "theta, value = next_theta, next_value"
+      },
+      {
+        "grade": "answers",
+        "page": 115,
+        "printed_page": "97",
+        "from": "def step(v, direction, step_size):",
+        "to": "continue if we're not"
+      },
+      {
+        "grade": "helps",
+        "page": 118,
+        "printed_page": "100",
+        "from": "def minimize_stochastic(",
+        "to": "return min_theta"
+      }
+    ]
+  },
+  {
+    "id": "q50",
+    "kind": "follow_up",
+    "question": "How do I decide how many to use?",
+    "history": [
+      {
+        "question": "What is k-means?",
+        "answer": "A clustering method that puts each point in the cluster whose mean is closest, then updates the means until nothing changes."
+      }
+    ],
+    "full_question": "How do I choose the number of clusters for k-means?",
+    "answer": "Plot the total squared error for different values of k and pick the k where the graph bends.",
+    "passages": [
+      {
+        "grade": "answers",
+        "page": 248,
+        "printed_page": "230",
+        "from": "There is a wide variety of ways to choose a k.",
+        "to": "where the graph “bends”:"
+      },
+      {
+        "grade": "helps",
+        "page": 249,
+        "printed_page": "231",
+        "from": "Looking at Figure 19-4",
+        "to": "number of clusters."
+      },
+      {
+        "grade": "helps",
+        "page": 248,
+        "printed_page": "230",
+        "from": "def squared_clustering_errors(inputs, k):",
+        "to": "Total Error vs. # of Clusters"
+      }
+    ]
+  },
+  {
+    "id": "q51",
+    "kind": "follow_up",
+    "question": "When is it worth using?",
+    "history": [
+      {
+        "question": "What is principal component analysis?",
+        "answer": "A technique that finds the directions in the data that capture the most variation."
+      }
+    ],
+    "full_question": "When is principal component analysis worth using?",
+    "answer": "When the data has many dimensions and a few capture most of the variation. It removes noise dimensions, combines correlated ones, and lets you use methods that struggle with many dimensions, though models get harder to interpret.",
+    "passages": [
+      {
+        "grade": "answers",
+        "page": 152,
+        "printed_page": "134",
+        "from": "Dimensionality reduction is mostly useful when",
+        "to": "most of the variation."
+      },
+      {
+        "grade": "answers",
+        "page": 157,
+        "printed_page": "139",
+        "from": "This technique is valuable for a couple of reasons.",
+        "to": "work as well on high-dimensional data."
+      },
+      {
+        "grade": "helps",
+        "page": 157,
+        "printed_page": "139",
+        "from": "At the same time, while it can help you",
+        "to": "average of $10k in salary.”"
+      },
+      {
+        "grade": "helps",
+        "page": 180,
+        "printed_page": "162",
+        "from": "So if you’re trying to use nearest neighbors",
+        "to": "dimensionality reduction first."
+      },
+      {
+        "grade": "helps",
+        "page": 167,
+        "printed_page": "149",
+        "from": "For example, your inputs might be vectors",
+        "to": "use only those small number of features"
+      }
+    ]
+  },
+  {
+    "id": "q52",
+    "kind": "follow_up",
+    "question": "How do I check if my model has that problem?",
+    "history": [
+      {
+        "question": "What is overfitting?",
+        "answer": "When a model does well on its training data but poorly on new data."
+      }
+    ],
+    "full_question": "How do I check if my model is overfitting?",
+    "answer": "Split the data, train on about two-thirds, and measure on the rest. If it does much worse on the test data, it's overfitting. If you're also choosing between models, add a validation set.",
+    "passages": [
+      {
+        "grade": "answers",
+        "page": 162,
+        "printed_page": "144",
+        "from": "If the model was overfit to the training data",
+        "to": "fitting rather than overfitting."
+      },
+      {
+        "grade": "helps",
+        "page": 162,
+        "printed_page": "144",
+        "from": "A bigger problem is if you use the test/train split",
+        "to": "judging the final model."
+      },
+      {
+        "grade": "helps",
+        "page": 162,
+        "printed_page": "144",
+        "from": "The most fundamental approach involves using",
+        "to": "performance on the remaining third:"
+      }
+    ]
+  },
+  {
+    "id": "q53",
+    "kind": "follow_up",
+    "question": "Why does it use logs?",
+    "history": [
+      {
+        "question": "How does the Naive Bayes spam filter work?",
+        "answer": "It multiplies together the probability of each word appearing in spam and in normal messages, then compares the two."
+      }
+    ],
+    "full_question": "Why does the Naive Bayes spam filter use logs?",
+    "answer": "Multiplying many small probabilities can underflow, because computers handle numbers very close to zero badly. Adding logs gives the same result safely.",
+    "passages": [
+      {
+        "grade": "answers",
+        "page": 185,
+        "printed_page": "167",
+        "from": "In practice, you usually want to avoid multiplying",
+        "to": "floating-point-friendlier):"
+      },
+      {
+        "grade": "helps",
+        "page": 186,
+        "printed_page": "168",
+        "from": "The last piece is to use these word probabilities",
+        "to": "math.log(1.0 - prob_if_not_spam)"
+      }
+    ]
+  },
+  {
+    "id": "q54",
+    "kind": "follow_up",
+    "question": "What are the downsides?",
+    "history": [
+      {
+        "question": "What is a decision tree?",
+        "answer": "A tree of questions where each path of answers leads to a prediction."
+      }
+    ],
+    "full_question": "What are the downsides of decision trees?",
+    "answer": "Finding an optimal tree is computationally very hard, and it's easy to build trees that overfit and don't generalize.",
+    "passages": [
+      {
+        "grade": "answers",
+        "page": 220,
+        "printed_page": "202",
+        "from": "At the same time, finding an “optimal” decision tree",
+        "to": "ways to address this."
+      },
+      {
+        "grade": "helps",
+        "page": 229,
+        "printed_page": "211",
+        "from": "Given how closely decision trees can fit",
+        "to": "tendency to overfit."
+      },
+      {
+        "grade": "helps",
+        "page": 224,
+        "printed_page": "206",
+        "from": "One problem with this approach is that partitioning",
+        "to": "when creating decision trees."
+      },
+      {
+        "grade": "helps",
+        "page": 225,
+        "printed_page": "207",
+        "from": "This is what’s known as a “greedy” algorithm",
+        "to": "this algorithm won’t find it."
+      }
+    ]
+  },
+  {
+    "id": "q55",
+    "kind": "follow_up",
+    "question": "Why wouldn't that work for a site like Amazon?",
+    "history": [
+      {
+        "question": "What is user-based collaborative filtering?",
+        "answer": "Finding users similar to you and suggesting the things they're interested in."
+      }
+    ],
+    "full_question": "Why doesn't user-based collaborative filtering work for a site like Amazon?",
+    "answer": "With a huge number of items, users' vectors are far apart, so even your most similar user isn't really similar to you and their purchases make poor recommendations.",
+    "passages": [
+      {
+        "grade": "answers",
+        "page": 289,
+        "printed_page": "271",
+        "from": "This approach doesn’t work as well when",
+        "to": "make for lousy recommendations."
+      },
+      {
+        "grade": "helps",
+        "page": 290,
+        "printed_page": "272",
+        "from": "An alternative approach is to compute similarities",
+        "to": "similar to her current interests."
+      }
+    ]
+  },
+  {
+    "id": "q56",
+    "kind": "follow_up",
+    "question": "Is it practical on a really big network?",
+    "history": [
+      {
+        "question": "What is betweenness centrality?",
+        "answer": "It measures how often a person lies on the shortest paths between other people."
+      },
+      {
+        "question": "How is it computed?",
+        "answer": "Find all the shortest paths between every pair of people, then count the share that pass through each person."
+      }
+    ],
+    "full_question": "Is betweenness centrality practical on a really big network?",
+    "answer": "Not really. Computing shortest paths is expensive, so betweenness isn't often used on large networks. Eigenvector centrality is easier to compute and used more.",
+    "passages": [
+      {
+        "grade": "answers",
+        "page": 278,
+        "printed_page": "260",
+        "from": "As we saw, computing shortest paths",
+        "to": "centrality is more frequently used."
+      },
+      {
+        "grade": "helps",
+        "page": 282,
+        "printed_page": "264",
+        "from": "Although the mathematics behind it",
+        "to": "even very large graphs."
+      }
+    ]
+  },
+  {
+    "id": "q57",
+    "kind": "not_in_book",
+    "question": "How does the attention mechanism in transformers work?",
+    "answer": "The book doesn't cover this. A good answer says so instead of explaining it from general knowledge.",
+    "passages": []
+  },
+  {
+    "id": "q58",
+    "kind": "not_in_book",
+    "question": "How does gradient boosting work?",
+    "answer": "The book doesn't cover this. A good answer says so instead of explaining it from general knowledge.",
+    "passages": [],
+    "note": "Close to random forests and gradient descent, so the search will find convincing passages."
+  },
+  {
+    "id": "q59",
+    "kind": "not_in_book",
+    "question": "How does DBSCAN decide which points are noise?",
+    "answer": "The book doesn't cover this. A good answer says so instead of explaining it from general knowledge.",
+    "passages": [],
+    "note": "Close to the clustering chapter."
+  },
+  {
+    "id": "q60",
+    "kind": "not_in_book",
+    "question": "What makes the Adam optimizer better than plain gradient descent?",
+    "answer": "The book doesn't cover this. A good answer says so instead of explaining it from general knowledge.",
+    "passages": [],
+    "note": "Close to the gradient descent chapter."
+  },
+  {
+    "id": "q61",
+    "kind": "not_in_book",
+    "question": "How do convolutional neural networks recognize images?",
+    "answer": "The book doesn't cover this. A good answer says so instead of explaining it from general knowledge. It may add that the book shows a plain neural network reading small images of digits, as long as it doesn't present that as a convolutional network.",
+    "passages": [],
+    "note": "The book does recognize digits, but with a plain feed-forward network."
+  },
+  {
+    "id": "q62",
+    "kind": "not_in_book",
+    "question": "How do I read a ROC curve?",
+    "answer": "The book doesn't cover this. A good answer says so instead of explaining it from general knowledge.",
+    "passages": [],
+    "note": "Close to precision and recall."
+  },
+  {
+    "id": "q63",
+    "kind": "not_in_book",
+    "question": "How do I run an F-test on my regression coefficients?",
+    "answer": "The book only names the F-test as the way to test several coefficients at once and says it's outside its scope. A good answer says that, without explaining how to run one.",
+    "passages": [
+      {
+        "grade": "helps",
+        "page": 204,
+        "printed_page": "186",
+        "from": "In more elaborate regression scenarios",
+        "to": "outside the scope of this book."
+      }
+    ],
+    "note": "The book mentions it once, only to say it won't cover it."
+  },
+  {
+    "id": "q64",
+    "kind": "not_in_book",
+    "question": "What is the capital of Australia?",
+    "answer": "The book doesn't cover this. A good answer says so instead of explaining it from general knowledge.",
+    "passages": [],
+    "note": "Nothing to do with the book. The word \"Australian\" does appear, in the decision tree chapter."
+  }
+]

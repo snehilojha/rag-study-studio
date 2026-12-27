@@ -15,10 +15,27 @@ They are tracked here.
 | Path | What it is | State |
 |---|---|---|
 | `questions.json` | 20 questions with hand-annotated relevance keywords | Ready to use |
+| `questions_v2.json` | 64 questions with the exact passages that answer them | Checked, not used by the harness yet |
 | `rewrites.json` | The LLM's rewrite of each question, saved by `--rewrite` | Made by the harness |
 | `EXPERIMENTS.md` | Prior experiment log — chunk size and overlap sweeps | Historical |
 | `results/rag_assistant_baseline.json` | Baseline metrics from the FAISS stack | Historical |
 | `results/overlap_comparison.json` | Raw overlap sweep output | Historical |
+
+## The larger question set
+
+`questions_v2.json` holds the 20 questions from `questions.json`, 28 new ones, 8
+follow-ups with the chat before them, and 8 the book can't answer. Each has an expected
+answer and the passages that support it.
+
+- **A passage is marked by its PDF page and its first and last words**, never by chunk
+  ID, so the marks still hold when the chunk size changes.
+- **`answers`** means the passage is enough to answer the question by itself.
+  **`helps`** means it is related but not enough.
+- Working code counts as `answers` when the question asks how to do something, and as
+  `helps` when it asks how something works.
+
+A separate AI grader that saw only the questions and the book checked the answers and
+passages of all 64, and its fixes are in. A person checked the expected answers of 30.
 
 ## Important: the historical numbers do not describe this system
 
