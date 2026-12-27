@@ -4,8 +4,8 @@ import type {
   Book,
   Chapter,
   Topic,
-  Connection,
   TopicConnection,
+  IdeaMapState,
   TheoryContent,
   PracticalContent,
   QAResponse,
@@ -14,10 +14,16 @@ import type {
 const BASE_URL = import.meta.env.VITE_API_URL ?? "http://localhost:8000/api";
 
 async function request<T>(path: string, options?: RequestInit): Promise<T> {
-  const res = await fetch(`${BASE_URL}${path}`, options);
+  let res: Response;
+  try {
+    res = await fetch(`${BASE_URL}${path}`, options);
+  } catch {
+    // The browser gives no reason, only "Failed to fetch".
+    throw new Error("The backend didn't answer. Check that it's running, and its terminal for errors.");
+  }
   if (!res.ok) {
-    const detail = await res.json().catch(() => ({}));
-    throw new Error(detail?.detail ?? `HTTP ${res.status}`);
+    const body = await res.json().catch(() => ({}));
+    throw new Error(typeof body?.detail === "string" ? body.detail : `The backend returned error ${res.status}.`);
   }
   if (res.status === 204) return undefined as T;
   return res.json();
@@ -70,14 +76,23 @@ export function getAllTopicsForBook(bookId: number): Promise<Topic[]> {
 // Connections
 
 
-/** Fetch all persisted concept edges for a book (fast DB read, no LLM). */
-export function getBookConnections(bookId: number): Promise<Connection[]> {
-  return request<Connection[]>(`/connections/book/${bookId}`);
-}
-
 /** Generate (or retrieve cached) connections for a specific topic. Persists new edges to DB. */
 export function getTopicConnections(topicId: number): Promise<TopicConnection[]> {
   return request<TopicConnection[]>(`/study/connections/${topicId}`);
+}
+
+
+// Idea map
+
+
+/** A book's idea map, or how far the AI has read. Never starts anything. */
+export function getIdeaMap(bookId: number): Promise<IdeaMapState> {
+  return request<IdeaMapState>(`/map/${bookId}`);
+}
+
+/** Start the AI read of a whole book, or carry on after the last saved chapter. Costs money. */
+export function buildIdeaMap(bookId: number): Promise<IdeaMapState> {
+  return request<IdeaMapState>(`/map/${bookId}`, { method: "POST" });
 }
 
 

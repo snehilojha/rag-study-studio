@@ -11,6 +11,7 @@ from sqlmodel import Session, select
 
 from database import get_session
 from models import Book, Chapter, Topic
+from services.pdf_extractor import page_labels
 
 logger = logging.getLogger(__name__)
 
@@ -24,6 +25,7 @@ class TopicWithChapter(BaseModel):
     order_index: int
     start_page: int
     end_page: int
+    page_label: str  # number printed on the start page
     summary: Optional[str]
     chapter_id: int
     chapter_title: str
@@ -50,6 +52,8 @@ def list_all_topics_for_book(
         select(Chapter).where(Chapter.book_id == book_id).order_by(Chapter.order_index)
     ).all()
 
+    labels = page_labels(book.file_path, 1, max((c.end_page for c in chapters), default=0))
+
     result: list[TopicWithChapter] = []
     for chapter in chapters:
         topics = session.exec(
@@ -64,6 +68,7 @@ def list_all_topics_for_book(
                 order_index=topic.order_index,
                 start_page=topic.start_page,
                 end_page=topic.end_page,
+                page_label=labels.get(topic.start_page, str(topic.start_page)),
                 summary=topic.summary,
                 chapter_id=chapter.id,
                 chapter_title=chapter.title,

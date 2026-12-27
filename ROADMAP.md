@@ -74,6 +74,27 @@ harness on, and it avoids changing the corpus and the code at the same time.
   rewrite costs a little (reranked hit@1 0.80 to 0.75, MRR 0.875 to 0.829) and
   adds about 1.3 seconds per question. Follow-up questions, its main job, aren't
   in the question set yet
+- The frontend shows what went wrong and offers to try again, the book map survives a
+  refresh, and the Q&A chat keeps your question while it waits. Each lesson is
+  requested once instead of up to four times
+- Answers and lessons are formatted: paragraphs, numbered steps and code blocks. On
+  the 20 questions every citation is still correct (36/36)
+- The book map connects ideas instead of listing topics: pick an idea to see what it
+  builds on and where it's used, or a chapter to see what it needs from earlier ones.
+  One model reads the book once, in the background, with its own model settings
+- The list of lessons shows printed page numbers, as citations do
+
+### The idea map, next
+
+- Read a second book from start to finish. So far the map has been tested on one
+- Show what an idea turns into when it comes back: what stays the same and what
+  changes, on the map and inside the lesson
+- Connected Topics on the lesson page still has two bugs: topics that share a title
+  get mixed up, and a link can point the wrong way
+
+### Q&A
+
+Suggested questions should fit the topic, and answers should appear as they're written.
 
 ### Smaller fixes
 
@@ -235,7 +256,7 @@ documents as one trend.
 
 ## Not decided yet
 
-- **The study features** (lessons, practice, concept map). They stay for now.
+- **The study features** (lessons, practice, idea map). They stay for now.
 - **Reliability shown next to each answer**, based on the kind of question asked.
   It could come at the end of stage 2 or wait for the live corpus.
 - **Running Qdrant without Docker.** It was planned earlier and isn't scheduled.

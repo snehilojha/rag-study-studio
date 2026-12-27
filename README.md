@@ -27,7 +27,7 @@ question set.
 | Reranker | `cross-encoder/ms-marco-MiniLM-L-6-v2` |
 | Generation | Pluggable: Anthropic, OpenAI, OpenRouter, Ollama |
 | PDF extraction | PyMuPDF + pdfplumber |
-| Frontend | React 18 + Vite + TypeScript + Tailwind + Zustand + React Flow |
+| Frontend | React 18 + Vite + TypeScript + Tailwind + Zustand |
 
 ### Ingestion pipeline
 
@@ -59,6 +59,42 @@ from the chunk itself: its chapter and book, and the page the quote is on, shown
 as the number printed on that page ("p. 94", not the PDF's 112th page). A quote
 that isn't really in its chunk is replaced by the chunk's opening.
 
+Answers and lessons come back as Markdown, and the frontend shows them as
+paragraphs, lists and code blocks. HTML and images in them are never rendered.
+
+### Idea map
+
+The book page shows how the book's ideas build on each other across chapters. Pick
+an idea to see what it builds on and where it's used, or a chapter to see which
+earlier ideas it relies on. Each link has the page and the sentence it comes from.
+
+One model reads the whole book once, chapter by chapter. Each call gets the ideas
+found so far and the next chapter, and returns the new ideas and what they rely on.
+A link is dropped if its quote isn't in the book. One last call shortens the names,
+marks ideas too broad to link, and suggests a few links the book never states, which
+the map draws as dotted lines.
+
+- It starts only when you press **Build the map**. *Data Science from Scratch* took
+  15 minutes and cost 9 cents.
+- It runs in the background and saves after every chapter, so a restart picks up
+  where it stopped. The finished map is saved with the book and opens without a model.
+- It works from the book's text alone. A "Part" of more than 100 pages is read chapter
+  by chapter, and a PDF with no table of contents is read in equal parts.
+
+It has its own model settings (`MAP_*`), because it needs a model that thinks, while
+lessons and Q&A need a fast one. Models were compared on 42 hand-picked links between
+chapters, one run each, on this one book:
+
+| Model | Links found | Cost |
+|---|---|---|
+| gpt-4o-mini | 10 | 2.3 cents |
+| GPT-6 Luna, low thinking | 28 | 2.5 cents |
+| GPT-6.1 Terra, low thinking | 36 | 25 cents |
+| **GPT-6 Luna, high thinking** (default) | **39** | 9 cents |
+
+Those runs read the prose without code or headings; the app sends the full page text.
+A few links are still weak, and the page says so.
+
 ### API surface
 
 | Router | Routes |
@@ -69,13 +105,14 @@ that isn't really in its chunk is replaced by the chunk's opening.
 | `study` | theory, practical, connections for a topic |
 | `qa` | `POST /ask` |
 | `connections` | concept graph edges for a book |
+| `map` | the idea map or its progress, `POST` to start or carry on the read |
 
-Frontend pages: Home (library + upload), BookMap (concept graph), Study
-(theory / practical / quiz / connected topics).
+Frontend pages: Home (library + upload), BookMap (idea map + list of lessons), Study
+(theory / practical / Q&A / connected topics).
 
 ### Data model
 
-`Book`, `Chapter`, `Topic`, `QuizQuestion`, `QuizAttempt`, `ConceptEdge`.
+`Book`, `Chapter`, `Topic`, `QuizQuestion`, `QuizAttempt`, `ConceptEdge`, `IdeaMap`.
 
 ---
 
@@ -217,12 +254,22 @@ LLM_PROVIDER=anthropic
 ANTHROPIC_API_KEY=          # or the OPENAI / OPENROUTER key for your provider
 ```
 
+The idea map uses its own model. These are the defaults, so only the key is needed:
+
+```
+OPENROUTER_API_KEY=
+MAP_LLM_PROVIDER=openrouter
+MAP_LLM_MODEL=openai/gpt-6-luna
+MAP_THINKING=high           # low, medium or high; empty for a model that doesn't think
+MAP_MAX_TOKENS=24000        # per chapter, and thinking counts towards it
+```
+
 ## Layout
 
 ```
 backend/
   routers/       FastAPI route handlers
-  services/      chunker, embedder, vector_store, reranker, qa, ingest, rag
+  services/      chunker, embedder, vector_store, reranker, qa, ingest, rag, idea_map
   llm_providers/ anthropic, openai, openrouter, ollama behind one interface
   prompts/       per-feature prompt templates
   models.py      SQLModel tables

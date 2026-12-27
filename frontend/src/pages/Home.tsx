@@ -3,12 +3,12 @@ import { useNavigate } from 'react-router-dom';
 import { useBookStore } from '../store/useBookStore';
 import { BookCard } from '../components/BookCard';
 import { UploadZone } from '../components/UploadZone';
-import { Logo } from '../components/ui';
+import { ErrorNote, Logo } from '../components/ui';
 import type { Book } from '../types';
 
 export function Home() {
   const navigate = useNavigate();
-  const { books, fetchBooks, uploadBook, deleteBook } = useBookStore();
+  const { books, booksLoaded, error, fetchBooks, uploadBook, deleteBook } = useBookStore();
   const [uploading, setUploading] = useState(false);
 
   useEffect(() => { fetchBooks(); }, [fetchBooks]);
@@ -41,6 +41,12 @@ export function Home() {
 
         <UploadZone onFile={handleFile} uploading={uploading} />
 
+        {error && (
+          <div style={{ marginBottom: 22 }}>
+            <ErrorNote message={error} onRetry={booksLoaded ? undefined : fetchBooks} />
+          </div>
+        )}
+
         {books.length > 0 && (
           <div style={{ background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 'var(--r)', overflow: 'hidden' }}>
             {books.map((book, i) => (
@@ -49,7 +55,7 @@ export function Home() {
           </div>
         )}
 
-        {books.length === 0 && !uploading && (
+        {booksLoaded && books.length === 0 && !uploading && (
           <p style={{ fontSize: 13, color: 'var(--text-3)', marginTop: 16 }}>No books yet. Upload a PDF to get started.</p>
         )}
       </div>

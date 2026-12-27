@@ -10,7 +10,7 @@ from typing import Optional
 from sqlmodel import Session
 
 from models import Book, Topic
-from services.llm_client import get_llm_client
+from services.llm_client import get_llm_client, parse_json as _parse_json
 from services.vector_store import search_chunks
 from services.embedder import embed_query
 from services.reranker import rerank as _rerank
@@ -27,12 +27,6 @@ _RERANK_TOP_K = 5
 # ---------------------------------------------------------------------------
 # Helpers
 # ---------------------------------------------------------------------------
-
-def _parse_json(raw: str) -> dict | list:
-    """Strip markdown fences and parse JSON from LLM response."""
-    cleaned = re.sub(r"```(?:json)?\s*|\s*```", "", raw).strip()
-    return json.loads(cleaned)
-
 
 # One or more chunk markers like [2], [2, 3] or [2][3], with the spaces before them.
 # Not straight after a letter, digit, ] or ), so `v[1]` is left alone; code in

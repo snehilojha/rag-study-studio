@@ -1,7 +1,8 @@
 import { useState, useRef, useEffect } from 'react';
 import { useStudyStore } from '../store/useStudyStore';
-import { Spinner } from './ui';
-import type { QAMessage } from '../types';
+import { ErrorNote, Spinner } from './ui';
+import { Markdown } from './Markdown';
+import type { QAMessage, QAResponse } from '../types';
 
 interface Props {
   bookId: number;
@@ -9,45 +10,62 @@ interface Props {
   topicTitle: string;
 }
 
-function Thread({ messages }: { messages: QAMessage[] }) {
-  const [openSrc, setOpenSrc] = useState<Set<number>>(new Set());
-  function togSrc(i: number) { setOpenSrc(p => { const n = new Set(p); n.has(i) ? n.delete(i) : n.add(i); return n; }); }
+const BUBBLE: React.CSSProperties = { background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: '3px 12px 12px 12px' };
+
+function Answer({ response }: { response: QAResponse }) {
+  const [open, setOpen] = useState(false);
+  const citations = response.citations ?? [];
 
   return (
+    <div style={{ ...BUBBLE, padding: '12px 15px', maxWidth: '92%' }}>
+      <div style={{ fontSize: 13.5, lineHeight: 1.74, color: 'var(--text)', marginBottom: citations.length ? 10 : 0 }}>
+        <Markdown text={response.answer} />
+      </div>
+      {citations.length > 0 && (
+        <div>
+          <button onClick={() => setOpen(o => !o)}
+            style={{ background: 'none', border: 'none', cursor: 'pointer', fontSize: 11.5, color: 'var(--text-3)', display: 'flex', alignItems: 'center', gap: 4, padding: 0, fontFamily: 'inherit', transition: 'color 0.1s' }}
+            onMouseEnter={e => e.currentTarget.style.color = 'var(--text-2)'}
+            onMouseLeave={e => e.currentTarget.style.color = 'var(--text-3)'}>
+            <svg width="11" height="11" viewBox="0 0 11 11" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round"><rect x="0.75" y="0.75" width="9.5" height="9.5" rx="1.5" /><path d="M3 3.5h5M3 5.5h5M3 7.5h3" /></svg>
+            {open ? 'Hide sources' : `${citations.length} source${citations.length > 1 ? 's' : ''}`}
+          </button>
+          {open && (
+            <div style={{ marginTop: 8, paddingTop: 8, borderTop: '1px solid var(--border-s)', display: 'flex', flexDirection: 'column', gap: 6, animation: 'fadeIn 0.15s ease-out' }}>
+              {citations.map((c, ci) => (
+                <div key={ci} style={{ display: 'flex', gap: 9, padding: '6px 10px', background: 'var(--bg)', borderRadius: 'var(--r-sm)' }}>
+                  {c.page_number != null && (
+                    <span style={{ fontSize: 10, fontWeight: 600, color: 'var(--blue)', fontFamily: 'DM Mono, monospace', flexShrink: 0 }}>p.{c.page_label ?? c.page_number}</span>
+                  )}
+                  <p style={{ fontSize: 12, color: 'var(--text-2)', lineHeight: 1.55 }}>{c.text}</p>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+      )}
+    </div>
+  );
+}
+
+function Thread({ messages, onRetry }: { messages: QAMessage[]; onRetry: (id: number) => void }) {
+  return (
     <>
-      {messages.map((m, i) => (
-        <div key={i} style={{ marginBottom: 26, animation: 'fadeIn 0.25s ease-out' }}>
+      {messages.map(m => (
+        <div key={m.id} style={{ marginBottom: 26, animation: 'fadeIn 0.25s ease-out' }}>
           <div style={{ display: 'flex', justifyContent: 'flex-end', marginBottom: 10 }}>
-            <div style={{ background: 'var(--text)', color: 'white', padding: '9px 14px', borderRadius: '12px 12px 3px 12px', maxWidth: '80%', fontSize: 13.5, lineHeight: 1.55 }}>
+            <div style={{ background: 'var(--text)', color: 'white', padding: '9px 14px', borderRadius: '12px 12px 3px 12px', maxWidth: '80%', fontSize: 13.5, lineHeight: 1.55, overflowWrap: 'anywhere' }}>
               {m.question}
             </div>
           </div>
-          <div style={{ background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: '3px 12px 12px 12px', padding: '12px 15px', maxWidth: '92%' }}>
-            <p style={{ fontSize: 13.5, lineHeight: 1.74, color: 'var(--text)', marginBottom: m.response.citations?.length ? 10 : 0 }}>{m.response.answer}</p>
-            {m.response.citations?.length > 0 && (
-              <div>
-                <button onClick={() => togSrc(i)}
-                  style={{ background: 'none', border: 'none', cursor: 'pointer', fontSize: 11.5, color: 'var(--text-3)', display: 'flex', alignItems: 'center', gap: 4, padding: 0, fontFamily: 'inherit', transition: 'color 0.1s' }}
-                  onMouseEnter={e => e.currentTarget.style.color = 'var(--text-2)'}
-                  onMouseLeave={e => e.currentTarget.style.color = 'var(--text-3)'}>
-                  <svg width="11" height="11" viewBox="0 0 11 11" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round"><rect x="0.75" y="0.75" width="9.5" height="9.5" rx="1.5" /><path d="M3 3.5h5M3 5.5h5M3 7.5h3" /></svg>
-                  {openSrc.has(i) ? 'Hide sources' : `${m.response.citations.length} source${m.response.citations.length > 1 ? 's' : ''}`}
-                </button>
-                {openSrc.has(i) && (
-                  <div style={{ marginTop: 8, paddingTop: 8, borderTop: '1px solid var(--border-s)', display: 'flex', flexDirection: 'column', gap: 6, animation: 'fadeIn 0.15s ease-out' }}>
-                    {m.response.citations.map((c, ci) => (
-                      <div key={ci} style={{ display: 'flex', gap: 9, padding: '6px 10px', background: 'var(--bg)', borderRadius: 'var(--r-sm)' }}>
-                        {c.page_number != null && (
-                          <span style={{ fontSize: 10, fontWeight: 600, color: 'var(--blue)', fontFamily: 'DM Mono, monospace', flexShrink: 0 }}>p.{c.page_label ?? c.page_number}</span>
-                        )}
-                        <p style={{ fontSize: 12, color: 'var(--text-2)', lineHeight: 1.55 }}>{c.text}</p>
-                      </div>
-                    ))}
-                  </div>
-                )}
+          {m.response ? <Answer response={m.response} /> :
+            m.error ? <div style={{ maxWidth: '92%' }}><ErrorNote message={`Couldn't get an answer. ${m.error}`} onRetry={() => onRetry(m.id)} /></div> :
+            (
+              <div style={{ ...BUBBLE, padding: '9px 14px', display: 'inline-flex', alignItems: 'center', gap: 8 }}>
+                <Spinner size={12} color="var(--text-3)" />
+                <span style={{ fontSize: 13, color: 'var(--text-3)' }}>Thinking…</span>
               </div>
             )}
-          </div>
         </div>
       ))}
     </>
@@ -55,7 +73,8 @@ function Thread({ messages }: { messages: QAMessage[] }) {
 }
 
 export function QAView({ bookId, topicId, topicTitle }: Props) {
-  const { qaMessages, qaLoading, error, askQuestion, clearQA } = useStudyStore();
+  const { qaMessages, askQuestion, retryQuestion } = useStudyStore();
+  const qaLoading = qaMessages.some(m => !m.response && !m.error);
   const [input, setInput] = useState('');
   const [scoped, setScoped] = useState(true);
   const bottomRef = useRef<HTMLDivElement>(null);
@@ -65,8 +84,6 @@ export function QAView({ bookId, topicId, topicTitle }: Props) {
     const el = bottomRef.current?.parentElement;
     if (el) el.scrollTop = el.scrollHeight;
   }, [qaMessages.length, qaLoading]);
-
-  useEffect(() => { clearQA(); }, [topicId]); // eslint-disable-line react-hooks/exhaustive-deps
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -87,7 +104,7 @@ export function QAView({ bookId, topicId, topicTitle }: Props) {
     <div style={{ display: 'flex', flexDirection: 'column', height: 'calc(100vh - 218px)', maxWidth: 660, animation: 'fadeIn 0.2s ease-out' }}>
       {/* Thread */}
       <div style={{ flex: 1, overflow: 'auto', paddingBottom: 16 }}>
-        {qaMessages.length === 0 && !qaLoading && (
+        {qaMessages.length === 0 && (
           <div style={{ paddingBottom: 20 }}>
             <p style={{ fontSize: 14, color: 'var(--text-2)', lineHeight: 1.65, marginBottom: 18 }}>
               Ask anything about <strong style={{ color: 'var(--text)', fontWeight: 600 }}>{topicTitle}</strong>. Responses are grounded in the source text with citations.
@@ -104,16 +121,7 @@ export function QAView({ bookId, topicId, topicTitle }: Props) {
             </div>
           </div>
         )}
-        <Thread messages={qaMessages} />
-        {qaLoading && (
-          <div style={{ animation: 'fadeIn 0.15s ease-out' }}>
-            <div style={{ background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: '3px 12px 12px 12px', padding: '9px 14px', display: 'inline-flex', alignItems: 'center', gap: 8 }}>
-              <Spinner size={12} color="var(--text-3)" />
-              <span style={{ fontSize: 13, color: 'var(--text-3)' }}>Thinking…</span>
-            </div>
-          </div>
-        )}
-        {error && <p style={{ fontSize: 13, color: 'var(--rose)', marginTop: 8 }}>Error: {error}</p>}
+        <Thread messages={qaMessages} onRetry={retryQuestion} />
         <div ref={bottomRef} />
       </div>
 

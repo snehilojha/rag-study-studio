@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import type { PracticalContent } from '../types';
+import { Markdown } from './Markdown';
 
 interface Props {
   content: PracticalContent;
@@ -13,7 +14,7 @@ export function PracticalView({ content }: Props) {
 
   return (
     <div style={{ maxWidth: 660, animation: 'fadeIn 0.2s ease-out' }}>
-      <p style={{ fontSize: 14.5, lineHeight: 1.8, color: 'var(--text)', marginBottom: 30 }}>{content.overview}</p>
+      <div style={{ fontSize: 14.5, lineHeight: 1.8, color: 'var(--text)', marginBottom: 30 }}><Markdown text={content.overview} /></div>
 
       {content.examples.length > 0 && (
         <div style={{ marginBottom: 26 }}>
@@ -30,12 +31,12 @@ export function PracticalView({ content }: Props) {
                 </button>
                 {open.has(i) && (
                   <div style={{ padding: '0 15px 15px', animation: 'fadeIn 0.18s ease-out' }}>
-                    {ex.description && <p style={{ fontSize: 13, color: 'var(--text-2)', lineHeight: 1.65, marginBottom: 13 }}>{ex.description}</p>}
+                    {ex.description && <div style={{ fontSize: 13, color: 'var(--text-2)', lineHeight: 1.65, marginBottom: 13 }}><Markdown text={ex.description} /></div>}
                     <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
                       {ex.steps.map((s, si) => (
                         <div key={si} style={{ display: 'flex', gap: 12 }}>
                           <span style={{ fontSize: 10, fontWeight: 700, color: 'var(--blue)', fontFamily: 'DM Mono, monospace', minWidth: 22, paddingTop: 2, flexShrink: 0 }}>{String(si + 1).padStart(2, '0')}</span>
-                          <p style={{ fontSize: 13, lineHeight: 1.62, color: 'var(--text)' }}>{s}</p>
+                          <div style={{ flex: 1, minWidth: 0, fontSize: 13, lineHeight: 1.62, color: 'var(--text)' }}><Markdown text={s} /></div>
                         </div>
                       ))}
                     </div>
@@ -54,7 +55,7 @@ export function PracticalView({ content }: Props) {
             {content.tips.map((tip, i) => (
               <div key={i} style={{ display: 'flex', gap: 10, padding: '10px 13px', background: 'var(--blue-bg)', borderRadius: 'var(--r-sm)', border: '1px solid oklch(91% 0.018 252)' }}>
                 <span style={{ color: 'var(--blue)', fontSize: 13, flexShrink: 0, marginTop: 1 }}>→</span>
-                <p style={{ fontSize: 13, lineHeight: 1.62, color: 'var(--text)' }}>{tip}</p>
+                <div style={{ flex: 1, minWidth: 0, fontSize: 13, lineHeight: 1.62, color: 'var(--text)' }}><Markdown text={tip} /></div>
               </div>
             ))}
           </div>

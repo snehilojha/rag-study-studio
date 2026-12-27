@@ -6,6 +6,8 @@ import { TheoryView } from '../components/TheoryView';
 import { PracticalView } from '../components/PracticalView';
 import { QAView } from '../components/QuizView';
 import { ConnectedTopics } from '../components/ConnectedTopics';
+import { ErrorNote } from '../components/ui';
+
 type Tab = 'theory' | 'practical' | 'qa';
 const TABS: { id: Tab; label: string }[] = [
   { id: 'theory',    label: 'Theory' },
@@ -31,12 +33,12 @@ export function TopicStudy() {
 
   const [activeTab, setActiveTab] = useState<Tab>('theory');
 
-  const { books, allTopics, fetchBooks, fetchAllTopics } = useBookStore();
-  const { theory, practical, theoryLoading, practicalLoading, fetchTheory, fetchPractical } = useStudyStore();
+  const { books, allTopics, error: bookError, fetchBooks, fetchAllTopics } = useBookStore();
+  const { theory, practical, errors, fetchTheory, fetchPractical, clearQA } = useStudyStore();
 
   useEffect(() => { if (books.length === 0) fetchBooks(); }, []); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { if (allTopics.length === 0) fetchAllTopics(bId); }, [bId]); // eslint-disable-line react-hooks/exhaustive-deps
-  useEffect(() => { fetchTheory(tId); }, [tId]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { clearQA(); }, [tId]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => {
     if (activeTab === 'theory') fetchTheory(tId);
     if (activeTab === 'practical') fetchPractical(tId);
@@ -46,6 +48,8 @@ export function TopicStudy() {
   const topic = allTopics.find(t => t.id === tId);
   const theoryContent = theory[tId];
   const practicalContent = practical[tId];
+  const theoryError = errors[`theory:${tId}`];
+  const practicalError = errors[`practical:${tId}`];
 
   const sortedTopics = useMemo(() =>
     [...allTopics].sort((a, b) =>
@@ -62,7 +66,7 @@ export function TopicStudy() {
   const crumbs = [
     { label: 'Library', act: () => navigate('/') },
     { label: book?.title ?? 'Book', act: () => navigate(`/books/${bId}`) },
-    { label: topic?.chapter_title ?? '', act: undefined as (() => void) | undefined },
+    { label: topic?.chapter_title ?? '', act: topic && (() => navigate(`/books/${bId}?page=${topic.start_page}`)) },
   ];
 
   return (
@@ -116,6 +120,12 @@ export function TopicStudy() {
             <p style={{ fontSize: 13, color: 'var(--text-3)', lineHeight: 1.6, marginBottom: 22 }}>{topic.summary}</p>
           )}
 
+          {!topic && bookError && (
+            <div style={{ maxWidth: 660, marginBottom: 22 }}>
+              <ErrorNote message={bookError} onRetry={() => { fetchBooks(); fetchAllTopics(bId); }} />
+            </div>
+          )}
+
           {/* Tabs */}
           <div style={{ display: 'flex', borderBottom: '1px solid var(--border)', marginBottom: 26 }}>
             {TABS.map(t => (
@@ -130,14 +140,14 @@ export function TopicStudy() {
 
           {/* Tab content */}
           {activeTab === 'theory' && (
-            theoryLoading && !theoryContent ? <Skeleton /> :
             theoryContent ? <TheoryView content={theoryContent} /> :
-            <p style={{ fontSize: 13, color: 'var(--text-3)' }}>No theory content yet.</p>
+            theoryError ? <div style={{ maxWidth: 660 }}><ErrorNote message={`Couldn't load this lesson. ${theoryError}`} onRetry={() => fetchTheory(tId)} /></div> :
+            <Skeleton />
           )}
           {activeTab === 'practical' && (
-            practicalLoading && !practicalContent ? <Skeleton /> :
             practicalContent ? <PracticalView content={practicalContent} /> :
-            <p style={{ fontSize: 13, color: 'var(--text-3)' }}>No practical content yet.</p>
+            practicalError ? <div style={{ maxWidth: 660 }}><ErrorNote message={`Couldn't load the examples. ${practicalError}`} onRetry={() => fetchPractical(tId)} /></div> :
+            <Skeleton />
           )}
           {activeTab === 'qa' && topic && (
             <QAView bookId={bId} topicId={tId} topicTitle={topic.title} />

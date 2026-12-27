@@ -10,6 +10,7 @@ export interface Book {
   author: string;
   uploaded_at: string;
   status: BookStatus;
+  structure_source: "toc" | "flat"; // "flat" when the PDF has no usable table of contents
 }
 
 /** A chapter extracted from a book's PDF. Returned by GET /chapters/{book_id}. */
@@ -31,6 +32,7 @@ export interface Topic {
   order_index: number;
   start_page: number;
   end_page: number;
+  page_label: string; // number printed on the start page
   summary: string | null;
   chapter_id: number;
   chapter_title: string;
@@ -39,20 +41,6 @@ export interface Topic {
 
 /** Edge type values matching backend EdgeType enum. */
 export type EdgeType = "prerequisite" | "extension" | "application" | "contrast";
-
-/** A concept edge between two topics. Returned by GET /connections/book/{book_id}. */
-export interface Connection {
-  id: number;
-  source_topic_id: number;
-  source_topic_title: string;
-  source_chapter_id: number;
-  source_chapter_title: string;
-  target_topic_id: number;
-  target_topic_title: string;
-  target_chapter_id: number;
-  target_chapter_title: string;
-  edge_type: EdgeType;
-}
 
 /** A connection entry as returned by GET /study/connections/{topic_id}.
  *  Includes the LLM-generated reason and relationship label. */
@@ -64,6 +52,54 @@ export interface TopicConnection {
   relationship: EdgeType;
   valid: boolean;
   reason: string;
+}
+
+// ---------------------------------------------------------------------------
+// Idea map types — returned by GET and POST /map/{book_id}
+// ---------------------------------------------------------------------------
+
+export interface IdeaChapter {
+  label: string;       // the book's own number, like "8"
+  title: string;
+  start_page: number;  // positions in the PDF file
+  end_page: number;
+}
+
+export interface Idea {
+  name: string;
+  also: string[];      // other names, used by the search
+  what: string;
+  chapter: number;     // position in IdeaMapData.chapters
+  page_label: string;  // number printed on the page that first explains it
+  topic_id: number | null;  // the lesson that covers it
+  x: number;           // place on the map, 0 to 1
+  y: number;
+}
+
+/** `target` builds on `source`. Both are positions in IdeaMapData.ideas. */
+export interface IdeaLink {
+  source: number;
+  target: number;
+  stated: boolean;     // false when the book never says it; then there's no quote or page
+  how: string;
+  quote: string;
+  page_label: string;
+}
+
+export interface IdeaMapData {
+  chapters: IdeaChapter[];
+  ideas: Idea[];
+  links: IdeaLink[];
+}
+
+export interface IdeaMapState {
+  status: "none" | "reading" | "stopped" | "ready";
+  done: number;            // chapters read so far
+  total: number;
+  reading: string | null;  // title of the chapter being read
+  ideas_found: number;
+  error: string | null;
+  map: IdeaMapData | null;
 }
 
 // ---------------------------------------------------------------------------
@@ -111,6 +147,10 @@ export interface QAResponse {
 }
 
 export interface QAMessage {
+  id: number;
+  bookId: number;
+  topicId: number | null;   // null when asked about the whole book
   question: string;
-  response: QAResponse;
+  response?: QAResponse;    // no response and no error means still waiting
+  error?: string;
 }

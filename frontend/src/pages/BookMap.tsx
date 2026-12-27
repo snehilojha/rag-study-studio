@@ -1,107 +1,120 @@
-import { useEffect, useMemo, useState } from 'react';
-import { useParams, useNavigate } from 'react-router-dom';
+import { useEffect, useMemo, useRef } from 'react';
+import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { useBookStore } from '../store/useBookStore';
-import { ConceptGraph } from '../components/ConceptGraph';
-import { CHAP_COLORS } from '../components/ui';
+import { indexIdeas, type Selection } from '../lib/ideaMap';
+import { BookContents } from '../components/BookContents';
+import { IdeaMap } from '../components/IdeaMap';
+import { IdeaPanel } from '../components/IdeaPanel';
+import { IdeaSearch } from '../components/IdeaSearch';
+import { MapStatus } from '../components/MapStatus';
+import { ErrorNote } from '../components/ui';
+import type { IdeaMapData } from '../types';
+
+const CHECK_EVERY_MS = 4000;
 
 export function BookMap() {
   const { bookId } = useParams<{ bookId: string }>();
   const navigate = useNavigate();
+  const [params, setParams] = useSearchParams();
   const id = Number(bookId);
 
-  const { books, chapters, allTopics, connections, isLoading, fetchBooks, selectBook, fetchAllTopics, fetchBookConnections } = useBookStore();
+  const {
+    books, booksLoaded, selectedBook, chapters, allTopics, ideaMap, mapError, isLoading, error,
+    fetchBooks, selectBook, fetchIdeaMap, buildIdeaMap,
+  } = useBookStore();
   const book = books.find(b => b.id === id) ?? null;
-  const [openChapters, setOpenChapters] = useState<Set<number>>(new Set([1]));
+  const missing = booksLoaded && !book;
+  const ready = !isLoading && !error && book !== null && selectedBook?.id === id;
 
   useEffect(() => { if (books.length === 0) fetchBooks(); }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  // After a refresh the book only arrives once the library has loaded, so wait for it.
+  useEffect(() => { if (book) selectBook(book); }, [book?.id]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  const reading = ready && ideaMap?.status === 'reading';
   useEffect(() => {
-    if (!book) return;
-    selectBook(book);
-    fetchAllTopics(id);
-    fetchBookConnections(id);
-  }, [id]); // eslint-disable-line react-hooks/exhaustive-deps
+    if (!reading) return;
+    const timer = setInterval(() => fetchIdeaMap(id), CHECK_EVERY_MS);
+    return () => clearInterval(timer);
+  }, [reading, id]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  const topicsByChapter = useMemo(() => {
-    const m = new Map<number, typeof allTopics>();
-    for (const t of allTopics) {
-      if (!m.has(t.chapter_id)) m.set(t.chapter_id, []);
-      m.get(t.chapter_id)!.push(t);
-    }
-    return m;
-  }, [allTopics]);
+  const data = ready ? ideaMap?.map ?? null : null;
+  const index = useMemo(() => (data ? indexIdeas(data) : null), [data]);
+  const showMap = index !== null && params.get('view') !== 'contents';
+  const unit = book?.structure_source === 'flat' ? 'part' : 'chapter';
 
-  function toggleChapter(id: number) {
-    setOpenChapters(p => { const n = new Set(p); n.has(id) ? n.delete(id) : n.add(id); return n; });
+  // The pick lives in the address, so Back works and a link can open the map at a chapter.
+  const selection = useMemo(() => readSelection(params, data), [params, data]);
+  function select(next: Selection) {
+    if (JSON.stringify(next) === JSON.stringify(selection)) return;
+    setParams(next.kind === 'idea' ? { idea: String(next.idea) } : next.kind === 'chapter' ? { chapter: String(next.chapter + 1) } : {});
   }
 
+  useEffect(() => {
+    if (!showMap) return;
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') select({ kind: 'all' }); };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }); // eslint-disable-line react-hooks/exhaustive-deps
+
+  const panel = useRef<HTMLElement>(null);
+  useEffect(() => { panel.current?.scrollTo(0, 0); }, [selection]);
+  function selectFromPanel(next: Selection) {
+    select(next);
+    // On a narrow screen the panel sits below the map, so stay at its top.
+    if (window.innerWidth <= 980) panel.current?.scrollIntoView();
+  }
+
+  const openLesson = (topicId: number) => navigate(`/books/${id}/topics/${topicId}`);
+  const message = missing ? 'This book isn’t in your library.' : 'Loading…';
+
   return (
-    <div style={{ height: '100vh', display: 'flex', animation: 'fadeIn 0.3s ease-out' }}>
-      {/* Sidebar */}
-      <aside style={{ width: 272, flexShrink: 0, background: 'var(--surface)', borderRight: '1px solid var(--border)', display: 'flex', flexDirection: 'column', overflow: 'hidden' }}>
-        <div style={{ padding: '14px 16px', borderBottom: '1px solid var(--border)' }}>
-          <button onClick={() => navigate('/')}
-            style={{ background: 'none', border: 'none', cursor: 'pointer', fontSize: 12, color: 'var(--text-3)', display: 'flex', alignItems: 'center', gap: 4, padding: 0, marginBottom: 10, fontFamily: 'inherit', transition: 'color 0.1s' }}
-            onMouseEnter={e => e.currentTarget.style.color = 'var(--text)'}
-            onMouseLeave={e => e.currentTarget.style.color = 'var(--text-3)'}>
-            <svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round"><path d="M8 2L4 6l4 4" /></svg>
-            Library
-          </button>
-          <p style={{ fontSize: 14, fontWeight: 600, letterSpacing: '-0.01em', lineHeight: 1.3 }}>{book?.title ?? 'Loading…'}</p>
-          <p style={{ fontSize: 11, color: 'var(--text-3)', marginTop: 2 }}>{book?.author}</p>
-        </div>
+    <div className="bookpage">
+      <header>
+        <button className="back" onClick={() => navigate('/')}>
+          <svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" aria-hidden="true"><path d="M8 2L4 6l4 4" /></svg>
+          Library
+        </button>
+        <h1>{book?.title ?? (missing ? 'Book not found' : 'Book')}</h1>
+        {index && (
+          <nav aria-label="View">
+            <button aria-pressed={showMap} onClick={() => setParams({})}>Idea map</button>
+            <button aria-pressed={!showMap} onClick={() => setParams({ view: 'contents' })}>Contents</button>
+          </nav>
+        )}
+        {index && showMap && <IdeaSearch index={index} unit={unit} onPick={idea => select({ kind: 'idea', idea })} />}
+      </header>
 
-        {/* Stats row */}
-        <div style={{ padding: '7px 16px', borderBottom: '1px solid var(--border-s)', display: 'flex', gap: 16 }}>
-          {[`${chapters.length} chapters`, `${allTopics.length} topics`, `${connections.length} connections`].map(s => (
-            <span key={s} style={{ fontSize: 11, color: 'var(--text-3)' }}>{s}</span>
-          ))}
-        </div>
-
-        {/* Chapter accordion */}
-        <nav style={{ flex: 1, overflow: 'auto', paddingTop: 6 }}>
-          {isLoading && chapters.length === 0 && (
-            <p style={{ padding: '12px 16px', fontSize: 12, color: 'var(--text-3)' }}>Loading…</p>
-          )}
-          {chapters.map((ch, i) => {
-            const topics = (topicsByChapter.get(ch.id) ?? []).slice().sort((a, b) => a.order_index - b.order_index);
-            const isOpen = openChapters.has(ch.id);
-            return (
-              <div key={ch.id}>
-                <button onClick={() => toggleChapter(ch.id)}
-                  style={{ width: '100%', display: 'flex', alignItems: 'center', gap: 8, padding: '7px 16px', background: 'none', border: 'none', cursor: 'pointer', textAlign: 'left', fontFamily: 'inherit', transition: 'background 0.1s' }}
-                  onMouseEnter={e => e.currentTarget.style.background = 'var(--bg)'}
-                  onMouseLeave={e => e.currentTarget.style.background = 'none'}>
-                  <div style={{ width: 8, height: 8, borderRadius: '50%', background: CHAP_COLORS[i % CHAP_COLORS.length], flexShrink: 0 }} />
-                  <span style={{ flex: 1, fontSize: 12, fontWeight: 500, lineHeight: 1.3 }}>{ch.order_index}. {ch.title}</span>
-                  <span style={{ fontSize: 13, color: 'var(--text-3)', lineHeight: 1 }}>{isOpen ? '−' : '+'}</span>
-                </button>
-                {isOpen && topics.map(t => (
-                  <button key={t.id} onClick={() => navigate(`/books/${id}/topics/${t.id}`)}
-                    style={{ width: '100%', display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '5px 16px 5px 30px', background: 'none', border: 'none', cursor: 'pointer', textAlign: 'left', fontFamily: 'inherit', transition: 'background 0.1s' }}
-                    onMouseEnter={e => e.currentTarget.style.background = 'var(--bg)'}
-                    onMouseLeave={e => e.currentTarget.style.background = 'none'}>
-                    <span style={{ fontSize: 12, color: 'var(--text-2)', lineHeight: 1.3 }}>{t.title}</span>
-                    <span style={{ fontSize: 10.5, color: 'var(--text-3)', fontFamily: 'DM Mono, monospace', flexShrink: 0, marginLeft: 8 }}>p.{t.start_page}</span>
-                  </button>
-                ))}
-              </div>
-            );
-          })}
-        </nav>
-      </aside>
-
-      {/* Graph area */}
-      <main style={{ flex: 1, position: 'relative', overflow: 'hidden', background: 'var(--bg)' }}>
-        <div style={{ position: 'absolute', top: 14, left: '50%', transform: 'translateX(-50%)', zIndex: 10, pointerEvents: 'none' }}>
-          <p style={{ fontSize: 12, color: 'var(--text-3)', background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 100, padding: '4px 14px', whiteSpace: 'nowrap' }}>
-            Click any topic node to study it
-          </p>
-        </div>
-        {isLoading
-          ? <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', height: '100%', fontSize: 13, color: 'var(--text-3)' }}>Loading…</div>
-          : <ConceptGraph topics={allTopics} connections={connections} bookId={id} />
-        }
-      </main>
+      {!ready ? (
+        <main className="middle">
+          {error ? <div style={{ maxWidth: 460 }}><ErrorNote message={error} onRetry={() => (book ? selectBook(book) : fetchBooks())} /></div> : <p>{message}</p>}
+        </main>
+      ) : index && showMap ? (
+        <main className="imap">
+          <IdeaMap index={index} unit={unit} selection={selection} onSelect={select} />
+          <aside className="imap-panel" ref={panel}>
+            <IdeaPanel index={index} unit={unit} selection={selection} topics={allTopics} onSelect={selectFromPanel} onOpenLesson={openLesson} />
+          </aside>
+        </main>
+      ) : (
+        <main className="lessons">
+          {ideaMap && !index && <MapStatus state={ideaMap} unit={unit} error={mapError} onBuild={() => buildIdeaMap(id)} />}
+          <h2>Lessons</h2>
+          <BookContents chapters={chapters} topics={allTopics} onOpen={openLesson} />
+        </main>
+      )}
     </div>
   );
+}
+
+/** ?idea=12, ?chapter=18, or ?page=231 to open the chapter that page is in. Anything else is the whole map. */
+function readSelection(params: URLSearchParams, data: IdeaMapData | null): Selection {
+  const read = (key: string) => (params.has(key) ? Number(params.get(key)) : NaN);
+  if (data) {
+    const idea = read('idea');
+    if (data.ideas[idea]) return { kind: 'idea', idea };
+    const page = read('page');
+    const chapter = Number.isNaN(page) ? read('chapter') - 1 : data.chapters.findIndex(c => c.start_page <= page && page <= c.end_page);
+    if (data.chapters[chapter]) return { kind: 'chapter', chapter };
+  }
+  return { kind: 'all' };
 }

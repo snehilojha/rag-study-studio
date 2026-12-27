@@ -5,8 +5,9 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from pathlib import Path
+from sqlmodel import Session
 from config import settings
-from database import create_db_and_tables
+from database import create_db_and_tables, engine
 
 # Show the app's own INFO logs; keep chatty libraries to warnings.
 logging.basicConfig(
@@ -22,6 +23,8 @@ for _name in ("httpx", "sentence_transformers", "huggingface_hub"):
 async def lifespan(app: FastAPI):
     """Handle startup and shutdown events."""
     create_db_and_tables()
+    with Session(engine) as session:
+        mark_interrupted(session)
     yield
 
 
@@ -37,13 +40,15 @@ app.add_middleware(
 )
 
 # --- Routers (uncomment as built) ---
-from routers import books, chapters, topics, study, qa, connections
+from routers import books, chapters, topics, study, qa, connections, idea_map
+from services.idea_map import mark_interrupted
 app.include_router(books.router, prefix=settings.API_PREFIX)
 app.include_router(chapters.router, prefix=settings.API_PREFIX)
 app.include_router(topics.router, prefix=settings.API_PREFIX)
 app.include_router(study.router, prefix=settings.API_PREFIX)
 app.include_router(qa.router, prefix=settings.API_PREFIX)
 app.include_router(connections.router, prefix=settings.API_PREFIX)
+app.include_router(idea_map.router, prefix=settings.API_PREFIX)
 
 
 @app.get("/health")

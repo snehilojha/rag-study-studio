@@ -11,12 +11,18 @@ Rules:
 - Use clear, precise language — avoid vague or filler sentences
 - Include key definitions, core ideas, and important relationships between concepts
 - If the context contains formulas or equations, explain them step by step
+- Format the explanation in Markdown. A paragraph has at most 3 sentences, with a blank line
+  between paragraphs. Use lists where they help, one item per line. No headings.
+- Put short code, names from code and formulas in `backticks`. Never use LaTeX.
+- Put code longer than one line in a ```python block, with its line breaks and indentation, and
+  a blank line before and after the block.
 
-Return ONLY a valid JSON object. No preamble, no explanation, no markdown fences.
+Return ONLY a valid JSON object. No preamble, no explanation, no markdown fence around the JSON.
+Write line breaks inside strings as \\n.
 
 Output format:
 {
-  "explanation": "Full explanation of the topic.",
+  "explanation": "Full Markdown explanation of the topic.\\n\\nIts next paragraph, list or code block.",
   "key_points": ["Point 1", "Point 2", "Point 3"],
   "definitions": [
     {"term": "Term", "definition": "Definition of the term."}

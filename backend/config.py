@@ -41,6 +41,13 @@ class Settings(BaseSettings):
     OPENROUTER_BASE_URL: str = "https://openrouter.ai/api/v1"
     OLLAMA_BASE_URL: str = "http://localhost:11434"
 
+    # Idea map: a model that thinks reads the whole book once, in the background.
+    # Separate from LLM_* because lessons and Q&A need a fast model instead.
+    MAP_LLM_PROVIDER: str = "openrouter"
+    MAP_LLM_MODEL: str = "openai/gpt-6-luna"
+    MAP_THINKING: str = "high"  # low, medium or high; empty for a model that doesn't think
+    MAP_MAX_TOKENS: int = 24000  # per chapter, and thinking counts towards it
+
     # RAG
     RAG_TOP_K: int = 3
 

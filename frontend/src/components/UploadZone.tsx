@@ -21,7 +21,7 @@ export function UploadZone({ onFile, uploading }: Props) {
     setDrag(false);
     if (uploading) return;
     const file = e.dataTransfer.files?.[0];
-    if (file?.type === 'application/pdf') onFile(file);
+    if (file) onFile(file);
   }
 
   return (

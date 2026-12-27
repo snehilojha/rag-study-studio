@@ -26,6 +26,7 @@ class Book(SQLModel, table=True):
     structure_source: str = Field(default="toc")
 
     chapters: List["Chapter"] = Relationship(back_populates="book",sa_relationship_kwargs = {"cascade": "all, delete-orphan"},)
+    idea_map: Optional["IdeaMap"] = Relationship(back_populates="book", sa_relationship_kwargs={"cascade": "all, delete-orphan", "uselist": False})
 
 class Chapter(SQLModel, table=True):
     """Represents a chapter of a book."""
@@ -54,6 +55,26 @@ class Topic(SQLModel, table=True):
     quiz_questions: List["QuizQuestion"] = Relationship(back_populates="topic", sa_relationship_kwargs={"cascade": "all, delete-orphan"})
     outgoing_edges: List["ConceptEdge"] = Relationship(back_populates="source_topic", sa_relationship_kwargs={"foreign_keys": "[ConceptEdge.source_topic_id]", "cascade": "all, delete-orphan"})
     incoming_edges: List["ConceptEdge"] = Relationship(back_populates="target_topic", sa_relationship_kwargs={"foreign_keys": "[ConceptEdge.target_topic_id]", "cascade": "all, delete"})
+
+class IdeaMapStatus(str, Enum):
+    """Enumeration for how far a book's idea map is."""
+    reading = "reading"
+    stopped = "stopped"  # cut off partway; the chapters read so far are saved
+    ready = "ready"
+
+class IdeaMap(SQLModel, table=True):
+    """How a book's ideas build on each other. One per book, made once and kept."""
+    book_id: int = Field(foreign_key='book.id', primary_key=True)
+    status: IdeaMapStatus = Field(default=IdeaMapStatus.reading)
+    run: str = Field(default="")  # which background read may write here
+    error: Optional[str] = Field(default=None)
+    sections: List[dict] = Field(default_factory=list, sa_column=Column(JSON))  # what gets read, in order
+    replies: List[dict] = Field(default_factory=list, sa_column=Column(JSON))   # the AI's reply for each section read so far
+    tidy: Optional[dict] = Field(default=None, sa_column=Column(JSON))          # its reply about names, once all are read
+    result: Optional[dict] = Field(default=None, sa_column=Column(JSON))        # the finished map the page draws
+    created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+
+    book: Optional[Book] = Relationship(back_populates="idea_map")
 
 class QuizQuestionType(str, Enum):
     """Enumeration for quiz question types."""

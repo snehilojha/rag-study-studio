@@ -9,88 +9,96 @@ interface StudyStore {
   practical: Record<number, PracticalContent>;
   topicConnections: Record<number, TopicConnection[]>;
 
+  // Why a topic's content failed to load — keyed like "theory:45", so an error
+  // only shows in the panel it belongs to. No content and no error means loading.
+  errors: Record<string, string>;
+
   // Q&A thread — resets when the user navigates to a new topic
   qaMessages: QAMessage[];
-
-  // Loading / error state per content type
-  theoryLoading: boolean;
-  practicalLoading: boolean;
-  connectionsLoading: boolean;
-  qaLoading: boolean;
-  error: string | null;
 
   // Actions
   fetchTheory: (topicId: number) => Promise<void>;
   fetchPractical: (topicId: number) => Promise<void>;
   fetchTopicConnections: (topicId: number) => Promise<void>;
   askQuestion: (bookId: number, question: string, topicId: number | null) => Promise<void>;
+  retryQuestion: (id: number) => Promise<void>;
   clearQA: () => void;
+  clearLessons: () => void;
 }
 
-export const useStudyStore = create<StudyStore>((set, get) => ({
-  theory: {},
-  practical: {},
-  topicConnections: {},
-  qaMessages: [],
-  theoryLoading: false,
-  practicalLoading: false,
-  connectionsLoading: false,
-  qaLoading: false,
-  error: null,
+// Requests on their way. Each lesson is a paid AI call, so never ask twice at once.
+const inFlight = new Set<string>();
 
-  fetchTheory: async (topicId) => {
-    // Return cached result immediately — no re-fetch needed
-    if (get().theory[topicId]) return;
-    set({ theoryLoading: true, error: null });
+let nextMessageId = 1;
+
+export const useStudyStore = create<StudyStore>((set, get) => {
+  async function load<T>(key: string, fetchIt: () => Promise<T>, save: (value: T) => void) {
+    if (inFlight.has(key)) return;
+    inFlight.add(key);
+    set((state) => ({ errors: { ...state.errors, [key]: "" } }));
     try {
-      const content = await api.getTheory(topicId);
-      set((state) => ({ theory: { ...state.theory, [topicId]: content } }));
+      save(await fetchIt());
     } catch (e) {
-      set({ error: (e as Error).message });
+      set((state) => ({ errors: { ...state.errors, [key]: (e as Error).message } }));
     } finally {
-      set({ theoryLoading: false });
+      inFlight.delete(key);
     }
-  },
+  }
 
-  fetchPractical: async (topicId) => {
-    if (get().practical[topicId]) return;
-    set({ practicalLoading: true, error: null });
+  // Does nothing if the message is gone, so a late answer can't land in another topic's thread.
+  function updateMessage(id: number, changes: Partial<QAMessage>) {
+    set((state) => ({
+      qaMessages: state.qaMessages.map((m) => (m.id === id ? { ...m, ...changes } : m)),
+    }));
+  }
+
+  async function sendQuestion(id: number) {
+    const message = get().qaMessages.find((m) => m.id === id);
+    if (!message) return;
+    updateMessage(id, { error: undefined });
     try {
-      const content = await api.getPractical(topicId);
-      set((state) => ({ practical: { ...state.practical, [topicId]: content } }));
+      const response = await api.askQuestion(message.bookId, message.question, message.topicId);
+      updateMessage(id, { response });
     } catch (e) {
-      set({ error: (e as Error).message });
-    } finally {
-      set({ practicalLoading: false });
+      updateMessage(id, { error: (e as Error).message });
     }
-  },
+  }
 
-  fetchTopicConnections: async (topicId) => {
-    if (get().topicConnections[topicId]) return;
-    set({ connectionsLoading: true, error: null });
-    try {
-      const connections = await api.getTopicConnections(topicId);
-      set((state) => ({ topicConnections: { ...state.topicConnections, [topicId]: connections } }));
-    } catch (e) {
-      set({ error: (e as Error).message });
-    } finally {
-      set({ connectionsLoading: false });
-    }
-  },
+  return {
+    theory: {},
+    practical: {},
+    topicConnections: {},
+    errors: {},
+    qaMessages: [],
 
-  askQuestion: async (bookId, question, topicId) => {
-    set({ qaLoading: true, error: null });
-    try {
-      const response = await api.askQuestion(bookId, question, topicId);
-      set((state) => ({
-        qaMessages: [...state.qaMessages, { question, response }],
-      }));
-    } catch (e) {
-      set({ error: (e as Error).message });
-    } finally {
-      set({ qaLoading: false });
-    }
-  },
+    fetchTheory: async (topicId) => {
+      if (get().theory[topicId]) return;
+      await load(`theory:${topicId}`, () => api.getTheory(topicId), (content) =>
+        set((state) => ({ theory: { ...state.theory, [topicId]: content } })));
+    },
 
-  clearQA: () => set({ qaMessages: [] }),
-}));
+    fetchPractical: async (topicId) => {
+      if (get().practical[topicId]) return;
+      await load(`practical:${topicId}`, () => api.getPractical(topicId), (content) =>
+        set((state) => ({ practical: { ...state.practical, [topicId]: content } })));
+    },
+
+    fetchTopicConnections: async (topicId) => {
+      if (get().topicConnections[topicId]) return;
+      await load(`connections:${topicId}`, () => api.getTopicConnections(topicId), (connections) =>
+        set((state) => ({ topicConnections: { ...state.topicConnections, [topicId]: connections } })));
+    },
+
+    askQuestion: async (bookId, question, topicId) => {
+      const id = nextMessageId++;
+      set((state) => ({ qaMessages: [...state.qaMessages, { id, bookId, topicId, question }] }));
+      await sendQuestion(id);
+    },
+
+    retryQuestion: sendQuestion,
+
+    clearQA: () => set({ qaMessages: [] }),
+
+    clearLessons: () => set({ theory: {}, practical: {}, topicConnections: {}, errors: {}, qaMessages: [] }),
+  };
+});

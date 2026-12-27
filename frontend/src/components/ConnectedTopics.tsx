@@ -1,7 +1,7 @@
 import { useEffect, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useStudyStore } from '../store/useStudyStore';
-import { CHAP_COLORS } from './ui';
+import { CHAP_COLORS, ErrorNote } from './ui';
 
 const BADGE_STYLE: Record<string, { color: string; bg: string }> = {
   prerequisite: { color: 'oklch(62% 0.12 40)', bg: 'oklch(97.5% 0.018 40)' },
@@ -17,23 +17,27 @@ interface Props {
 
 export function ConnectedTopics({ topicId, bookId }: Props) {
   const navigate = useNavigate();
-  const { topicConnections, connectionsLoading, fetchTopicConnections } = useStudyStore();
+  const { topicConnections, errors, fetchTopicConnections } = useStudyStore();
 
   useEffect(() => {
     fetchTopicConnections(topicId);
   }, [topicId]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  const connections = topicConnections[topicId] ?? [];
-  const valid = useMemo(() => connections.filter(c => c.valid), [connections]);
+  const connections = topicConnections[topicId];
+  const error = errors[`connections:${topicId}`];
+  const valid = useMemo(() => (connections ?? []).filter(c => c.valid), [connections]);
 
   return (
     <div>
       <p style={{ fontSize: 10.5, fontWeight: 700, color: 'var(--text-3)', textTransform: 'uppercase', letterSpacing: '0.08em', marginBottom: 16 }}>Connected Topics</p>
 
-      {connectionsLoading && valid.length === 0 && (
+      {!connections && error && (
+        <ErrorNote message={`Couldn't load connections. ${error}`} onRetry={() => fetchTopicConnections(topicId)} />
+      )}
+      {!connections && !error && (
         <p style={{ fontSize: 12, color: 'var(--text-3)' }}>Loading…</p>
       )}
-      {!connectionsLoading && valid.length === 0 && (
+      {connections && valid.length === 0 && (
         <p style={{ fontSize: 12, color: 'var(--text-3)' }}>No connections for this topic.</p>
       )}
 

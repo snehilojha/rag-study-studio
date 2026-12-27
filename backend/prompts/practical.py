@@ -11,8 +11,13 @@ Rules:
 - Include concrete examples with step-by-step walkthroughs where applicable
 - If the context includes code, datasets, or worked examples — use them directly
 - Keep examples realistic and grounded in the book's domain
+- Don't number the steps or start them with a dash: the app numbers them. Titles are plain text
+- Put short code, names from code and formulas in `backticks`. Never use LaTeX.
+- Put code longer than one line in a ```python block, with its line breaks and indentation, and
+  a blank line before and after the block.
 
-Return ONLY a valid JSON object. No preamble, no explanation, no markdown fences.
+Return ONLY a valid JSON object. No preamble, no explanation, no markdown fence around the JSON.
+Write line breaks inside strings as \\n.
 
 Output format:
 {

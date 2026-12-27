@@ -2,12 +2,11 @@
 
 import json
 import logging
-import re
 
 from sqlmodel import Session
 
 from models import Chapter, ConceptEdge, EdgeType, Topic
-from services.llm_client import get_llm_client
+from services.llm_client import get_llm_client, parse_json as _parse_json
 from services.cache import get_cache, set_cache
 from services.vector_store import search_chunks
 from services.embedder import embed_query
@@ -29,12 +28,6 @@ TOP_K = 6
 def _cache_key(content_type: str, book_id: int, topic_id: int) -> str:
     """Build a deterministic cache key for a topic's generated content."""
     return f"{content_type}:book_{book_id}:topic_{topic_id}"
-
-
-def _parse_json(raw: str) -> dict | list:
-    """Strip markdown fences and parse JSON from LLM response."""
-    cleaned = re.sub(r"```(?:json)?\s*|\s*```", "", raw).strip()
-    return json.loads(cleaned)
 
 
 def _retrieve_chunks(topic: Topic, book_id: int) -> list[str]:

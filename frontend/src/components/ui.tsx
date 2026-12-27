@@ -1,4 +1,4 @@
-// Shared UI primitives — Logo, Spinner, Badge, BookCover
+// Shared UI primitives — Logo, Spinner, Badge, BookCover, ErrorNote
 
 export const CHAP_COLORS = [
   'oklch(72% 0.14 75)',
@@ -7,25 +7,26 @@ export const CHAP_COLORS = [
   'oklch(62% 0.14 290)',
   'oklch(58% 0.15 15)',
 ];
-export const CHAP_BG = [
-  'oklch(97.5% 0.022 75)',
-  'oklch(97.5% 0.018 252)',
-  'oklch(97.5% 0.018 158)',
-  'oklch(97.5% 0.018 290)',
-  'oklch(97.5% 0.018 15)',
-];
-export const EDGE_COLORS: Record<string, string> = {
-  prerequisite: 'oklch(65% 0.10 40)',
-  extension:    'oklch(58% 0.14 252)',
-  application:  'oklch(62% 0.13 158)',
-  contrast:     'oklch(55% 0.14 0)',
-};
 
 export function Spinner({ size = 16, color = 'var(--text-3)' }: { size?: number; color?: string }) {
   return (
     <svg width={size} height={size} viewBox="0 0 20 20" style={{ animation: 'spin 0.9s linear infinite', flexShrink: 0 }}>
       <circle cx="10" cy="10" r="8" fill="none" stroke={color} strokeWidth="2.5" strokeLinecap="round" strokeDasharray="25 15" />
     </svg>
+  );
+}
+
+export function ErrorNote({ message, onRetry }: { message: string; onRetry?: () => void }) {
+  return (
+    <div role="alert" style={{ display: 'flex', alignItems: 'center', gap: 14, padding: '10px 14px', background: 'var(--rose-bg)', border: '1px solid oklch(90% 0.04 15)', borderRadius: 'var(--r)', fontSize: 13, lineHeight: 1.55, color: 'var(--rose)' }}>
+      <span style={{ flex: 1, minWidth: 0, overflowWrap: 'anywhere' }}>{message}</span>
+      {onRetry && (
+        <button onClick={onRetry}
+          style={{ flexShrink: 0, padding: '5px 11px', background: 'var(--surface)', border: '1px solid oklch(90% 0.04 15)', borderRadius: 6, fontSize: 12, fontWeight: 500, color: 'var(--rose)', cursor: 'pointer', fontFamily: 'inherit' }}>
+          Try again
+        </button>
+      )}
+    </div>
   );
 }
 
