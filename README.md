@@ -160,24 +160,42 @@ Requires Qdrant reachable at `QDRANT_URL` and at least one book with
 ### Current scores
 
 48 questions against 290 chunks of *Data Science from Scratch*, from
-`eval/results/2026-12-27-passages.json`. Each question has the exact passages that
+`eval/results/2026-12-28-pieces.json`. Each question has the exact passages that
 answer it marked, and a chunk counts only if it holds at least 70% of one:
 
 | Variant | hit@1 | hit@3 | hit@5 | MRR | recall@5 | nDCG@5 |
 |---|---|---|---|---|---|---|
 | retrieval | 0.77 | 0.96 | 1.00 | 0.868 | 0.858 | 0.829 |
-| reranked | 0.56 | 0.92 | 0.98 | 0.731 | 0.812 | 0.753 |
+| reranked | 0.85 | 0.98 | 1.00 | 0.922 | 0.851 | 0.857 |
+| reranked, before 2026-12-28 | 0.56 | 0.92 | 0.98 | 0.731 | 0.812 | 0.753 |
 
-**The reranker makes the order worse.** It moves the first full answer up for 3
-questions and down for 16, which luck would do less than 1 time in 100. The app
-shows the reranked order, so this is the next thing to look into.
+**The reranker used to make the order worse.** It read each 500-token chunk whole, and
+only about a quarter of a typical chunk is the answer. For "Define latent dirichlet
+analysis?" the right chunk scored -10.85 whole, while its answering sentence scored
+8.98 alone. Now it reads each chunk in overlapping pieces of 256 tokens, keeps the best
+piece's score, and counts search's score for half. The model still gets whole chunks.
+
+| Order of the same 12 chunks | hit@1 | Time per question |
+|---|---|---|
+| Whole chunks, reranker only (before) | 27 of 48 | 46 ms |
+| Search only, no reranker | 37 of 48 | 0 ms |
+| Pieces, reranker only | 35 of 48 | 80 ms |
+| **Pieces, with search's score (now)** | **41 of 48** | 80 ms |
+| `gte-reranker-modernbert-base`, whole, with search's score | 41 of 48 | 340 ms |
+| `bge-reranker-v2-m3`, whole, with search's score | 41 of 48 | 754 ms |
+
+Against the old order, the first full answer moves up for 16 questions and down for 1.
+Against search alone it is 7 up and 3 down, which could still be luck. With the app's
+query rewrite (`2026-12-28-pieces-rewrite.json`) hit@1 goes from 29 to 38 of 48, and
+search alone gets 35. All of this is one book, so it may differ on another.
 
 Hybrid search finds more than either half: hit@5 is 1.00 for search alone, against
 0.98 by meaning only and 0.96 by keywords only.
 
 **Follow-up questions mostly fail.** Of 8 follow-ups like "Can you show me the code
-for it?", a full answer reaches the reranked top 5 for 2 as typed, and for 7 when the
-question is written out in full. That gap is what sending the chat history could win.
+for it?", a full answer reaches the reranked top 5 for 3 as typed (1 after the query
+rewrite, which can't know what "it" is), and for all 8 when the question is written
+out in full. That gap is what sending the chat history could win.
 
 What each score means is in [eval/README.md](eval/README.md).
 
@@ -309,7 +327,7 @@ eval/
   questions_v2.json  64 questions with the passages that answer them
   questions.json 20 older questions, scored by keywords
   results/       committed run records
-tests/           the eval's scoring
+tests/           the eval's scoring, and the reranker
 frontend/src/    React app
 ```
 

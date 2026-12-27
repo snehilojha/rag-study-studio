@@ -1,0 +1,1903 @@
+{
+  "run_at": "2026-12-27T18:55:07+00:00",
+  "config": {
+    "embedding_model": "Snowflake/snowflake-arctic-embed-l",
+    "reranker_model": "cross-encoder/ms-marco-MiniLM-L-6-v2",
+    "reranker_piece_tokens": 256,
+    "reranker_search_weight": 0.5,
+    "chunk_size": 500,
+    "chunk_overlap": 50,
+    "top_k": 5,
+    "retrieve_k": 12,
+    "search_mode": "hybrid",
+    "fusion": "dbsf",
+    "rewrite": "openai:gpt-4o-mini:803dafa98174",
+    "book_id_filter": null,
+    "scoring": "passages",
+    "min_share": 0.7,
+    "query_prefix": "Represent this sentence for searching relevant passages: ",
+    "device": "cuda",
+    "dtype": "torch.float32",
+    "versions": {
+      "torch": "2.12.0+cu130",
+      "sentence-transformers": "5.5.1",
+      "qdrant-client": "1.18.0",
+      "fastembed": "0.10.0"
+    },
+    "keyword_model": "Qdrant/bm25",
+    "prefetch_per_leg": 24,
+    "collection": "book_chunks",
+    "points": 290,
+    "corpus": [
+      {
+        "id": 1,
+        "title": "Data Science from Scratch by Joel Grus",
+        "status": "ready",
+        "sha256": "a29b0777bcab"
+      }
+    ],
+    "questions_no_chunk_can_answer": 0
+  },
+  "groups": {
+    "book": {
+      "n": 48,
+      "metrics": {
+        "retrieval": {
+          "hit@1": 0.7291666666666666,
+          "hit@3": 0.9583333333333334,
+          "hit@5": 1.0,
+          "mrr": 0.8496527777777777,
+          "recall@5": 0.8365575396825397,
+          "ndcg@5": 0.8088748019239332
+        },
+        "reranked": {
+          "hit@1": 0.7916666666666666,
+          "hit@3": 0.9583333333333334,
+          "hit@5": 1.0,
+          "mrr": 0.8819444444444445,
+          "recall@5": 0.8377976190476191,
+          "ndcg@5": 0.8247279384333702
+        }
+      },
+      "found_in_search": 48
+    },
+    "follow_up": {
+      "n": 8,
+      "metrics": {
+        "retrieval": {
+          "hit@1": 0.5,
+          "hit@3": 0.875,
+          "hit@5": 1.0,
+          "mrr": 0.7125,
+          "recall@5": 0.7416666666666667,
+          "ndcg@5": 0.6776035941104255
+        },
+        "reranked": {
+          "hit@1": 0.75,
+          "hit@3": 0.875,
+          "hit@5": 1.0,
+          "mrr": 0.8375,
+          "recall@5": 0.7416666666666667,
+          "ndcg@5": 0.743771630397458
+        }
+      },
+      "found_in_search": 8
+    },
+    "follow_up_typed": {
+      "n": 8,
+      "metrics": {
+        "retrieval": {
+          "hit@1": 0.0,
+          "hit@3": 0.125,
+          "hit@5": 0.125,
+          "mrr": 0.0625,
+          "recall@5": 0.0875,
+          "ndcg@5": 0.07589444400742865
+        },
+        "reranked": {
+          "hit@1": 0.125,
+          "hit@3": 0.125,
+          "hit@5": 0.125,
+          "mrr": 0.125,
+          "recall@5": 0.0875,
+          "ndcg@5": 0.11401177257170864
+        }
+      },
+      "found_in_search": 3
+    }
+  },
+  "questions": [
+    {
+      "group": "book",
+      "question": "How does gradient descent minimize a function?",
+      "scores": {
+        "retrieval": {
+          "hit@1": 1.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "mrr": 1.0,
+          "recall@5": 1.0,
+          "ndcg@5": 0.6463734355488115
+        },
+        "reranked": {
+          "hit@1": 1.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "mrr": 1.0,
+          "recall@5": 0.8,
+          "ndcg@5": 0.5572267702991202
+        }
+      },
+      "searched_for": "Mechanism of gradient descent in minimizing a function.",
+      "marks": "2e319e1560e6",
+      "first_answer": {
+        "retrieval": 1,
+        "reranked": 1
+      }
+    },
+    {
+      "group": "book",
+      "question": "What is Overfitting?",
+      "scores": {
+        "retrieval": {
+          "hit@1": 1.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "mrr": 1.0,
+          "recall@5": 1.0,
+          "ndcg@5": 0.9515234565959557
+        },
+        "reranked": {
+          "hit@1": 1.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "mrr": 1.0,
+          "recall@5": 1.0,
+          "ndcg@5": 0.9515234565959557
+        }
+      },
+      "searched_for": "Definition and explanation of overfitting in machine learning.",
+      "marks": "f15f3b7e5f13",
+      "first_answer": {
+        "retrieval": 1,
+        "reranked": 1
+      }
+    },
+    {
+      "group": "book",
+      "question": "What is statistical hypothesis testing?",
+      "scores": {
+        "retrieval": {
+          "hit@1": 1.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "mrr": 1.0,
+          "recall@5": 0.6666666666666666,
+          "ndcg@5": 0.819876640193745
+        },
+        "reranked": {
+          "hit@1": 1.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "mrr": 1.0,
+          "recall@5": 0.3333333333333333,
+          "ndcg@5": 0.7262287617954056
+        }
+      },
+      "searched_for": "Definition and explanation of statistical hypothesis testing.",
+      "marks": "b22c71a4835e",
+      "first_answer": {
+        "retrieval": 1,
+        "reranked": 1
+      }
+    },
+    {
+      "group": "book",
+      "question": "explain the k-nearest neighbors?",
+      "scores": {
+        "retrieval": {
+          "hit@1": 1.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "mrr": 1.0,
+          "recall@5": 0.75,
+          "ndcg@5": 0.7958830702855284
+        },
+        "reranked": {
+          "hit@1": 1.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "mrr": 1.0,
+          "recall@5": 0.5,
+          "ndcg@5": 0.5562983930884396
+        }
+      },
+      "searched_for": "Explanation of the k-nearest neighbors algorithm in machine learning.",
+      "marks": "37ebad9b7f9c",
+      "first_answer": {
+        "retrieval": 1,
+        "reranked": 1
+      }
+    },
+    {
+      "group": "book",
+      "question": "What is naive bayes?",
+      "scores": {
+        "retrieval": {
+          "hit@1": 1.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "mrr": 1.0,
+          "recall@5": 1.0,
+          "ndcg@5": 1.0
+        },
+        "reranked": {
+          "hit@1": 1.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "mrr": 1.0,
+          "recall@5": 1.0,
+          "ndcg@5": 1.0
+        }
+      },
+      "searched_for": "Definition and explanation of Naive Bayes in statistics and machine learning.",
+      "marks": "d3eec401fa38",
+      "first_answer": {
+        "retrieval": 1,
+        "reranked": 1
+      }
+    },
+    {
+      "group": "book",
+      "question": "Define Decision trees and their use case?",
+      "scores": {
+        "retrieval": {
+          "hit@1": 1.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "mrr": 1.0,
+          "recall@5": 1.0,
+          "ndcg@5": 1.0
+        },
+        "reranked": {
+          "hit@1": 1.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "mrr": 1.0,
+          "recall@5": 1.0,
+          "ndcg@5": 1.0
+        }
+      },
+      "searched_for": "Definition of decision trees and their applications in data analysis.",
+      "marks": "bd664cb5a6a9",
+      "first_answer": {
+        "retrieval": 1,
+        "reranked": 1
+      }
+    },
+    {
+      "group": "book",
+      "question": "How to create desicion tree?",
+      "scores": {
+        "retrieval": {
+          "hit@1": 0.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "mrr": 0.3333333333333333,
+          "recall@5": 0.75,
+          "ndcg@5": 0.3951442658987156
+        },
+        "reranked": {
+          "hit@1": 0.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "mrr": 0.3333333333333333,
+          "recall@5": 0.75,
+          "ndcg@5": 0.4635819942403664
+        }
+      },
+      "searched_for": "Methods for creating a decision tree in data analysis.",
+      "marks": "3695bde23cce",
+      "first_answer": {
+        "retrieval": 3,
+        "reranked": 3
+      }
+    },
+    {
+      "group": "book",
+      "question": "What is Random forests?",
+      "scores": {
+        "retrieval": {
+          "hit@1": 1.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "mrr": 1.0,
+          "recall@5": 1.0,
+          "ndcg@5": 1.0
+        },
+        "reranked": {
+          "hit@1": 0.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "mrr": 0.5,
+          "recall@5": 1.0,
+          "ndcg@5": 0.7967075809905066
+        }
+      },
+      "searched_for": "Definition and explanation of Random Forests in machine learning.",
+      "marks": "637e94ff3dfa",
+      "first_answer": {
+        "retrieval": 1,
+        "reranked": 2
+      }
+    },
+    {
+      "group": "book",
+      "question": "Explain Neural network?",
+      "scores": {
+        "retrieval": {
+          "hit@1": 1.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "mrr": 1.0,
+          "recall@5": 0.6666666666666666,
+          "ndcg@5": 0.6131471927654584
+        },
+        "reranked": {
+          "hit@1": 1.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "mrr": 1.0,
+          "recall@5": 0.6666666666666666,
+          "ndcg@5": 0.6131471927654584
+        }
+      },
+      "searched_for": "Definition and explanation of neural networks in machine learning.",
+      "marks": "36fec1dc0912",
+      "first_answer": {
+        "retrieval": 1,
+        "reranked": 1
+      }
+    },
+    {
+      "group": "book",
+      "question": "Define clustering?",
+      "scores": {
+        "retrieval": {
+          "hit@1": 1.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "mrr": 1.0,
+          "recall@5": 0.6,
+          "ndcg@5": 0.7262287617954056
+        },
+        "reranked": {
+          "hit@1": 1.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "mrr": 1.0,
+          "recall@5": 0.6,
+          "ndcg@5": 0.7262287617954056
+        }
+      },
+      "searched_for": "Definition of clustering in data analysis and machine learning.",
+      "marks": "c2a0713f2b1b",
+      "first_answer": {
+        "retrieval": 1,
+        "reranked": 1
+      }
+    },
+    {
+      "group": "book",
+      "question": "Define Natural language processing?",
+      "scores": {
+        "retrieval": {
+          "hit@1": 1.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "mrr": 1.0,
+          "recall@5": 0.4,
+          "ndcg@5": 0.6932817824006374
+        },
+        "reranked": {
+          "hit@1": 1.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "mrr": 1.0,
+          "recall@5": 0.4,
+          "ndcg@5": 0.6932817824006374
+        }
+      },
+      "searched_for": "Definition of Natural Language Processing in computational linguistics.",
+      "marks": "d4a6485aabc2",
+      "first_answer": {
+        "retrieval": 1,
+        "reranked": 1
+      }
+    },
+    {
+      "group": "book",
+      "question": "Define latent dirichlet analysis?",
+      "scores": {
+        "retrieval": {
+          "hit@1": 1.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "mrr": 1.0,
+          "recall@5": 1.0,
+          "ndcg@5": 0.944847956559586
+        },
+        "reranked": {
+          "hit@1": 1.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "mrr": 1.0,
+          "recall@5": 1.0,
+          "ndcg@5": 0.944847956559586
+        }
+      },
+      "searched_for": "Definition of latent Dirichlet allocation in statistical modeling and topic modeling.",
+      "marks": "0177dde5afe6",
+      "first_answer": {
+        "retrieval": 1,
+        "reranked": 1
+      }
+    },
+    {
+      "group": "book",
+      "question": "what is network analysis?",
+      "scores": {
+        "retrieval": {
+          "hit@1": 1.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "mrr": 1.0,
+          "recall@5": 1.0,
+          "ndcg@5": 1.0
+        },
+        "reranked": {
+          "hit@1": 1.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "mrr": 1.0,
+          "recall@5": 1.0,
+          "ndcg@5": 1.0
+        }
+      },
+      "searched_for": "Definition and overview of network analysis in the context of data science and social network theory.",
+      "marks": "ff38d7e8a9d0",
+      "first_answer": {
+        "retrieval": 1,
+        "reranked": 1
+      }
+    },
+    {
+      "group": "book",
+      "question": "Define degree centrality?",
+      "scores": {
+        "retrieval": {
+          "hit@1": 0.0,
+          "hit@3": 0.0,
+          "hit@5": 1.0,
+          "mrr": 0.2,
+          "recall@5": 1.0,
+          "ndcg@5": 0.5379333142683604
+        },
+        "reranked": {
+          "hit@1": 0.0,
+          "hit@3": 0.0,
+          "hit@5": 1.0,
+          "mrr": 0.25,
+          "recall@5": 1.0,
+          "ndcg@5": 0.6484938358340886
+        }
+      },
+      "searched_for": "Definition of degree centrality in network analysis.",
+      "marks": "e63ac382a5e5",
+      "first_answer": {
+        "retrieval": 5,
+        "reranked": 4
+      }
+    },
+    {
+      "group": "book",
+      "question": "Define betweenness centrality?",
+      "scores": {
+        "retrieval": {
+          "hit@1": 1.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "mrr": 1.0,
+          "recall@5": 1.0,
+          "ndcg@5": 0.9639404333166532
+        },
+        "reranked": {
+          "hit@1": 1.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "mrr": 1.0,
+          "recall@5": 1.0,
+          "ndcg@5": 0.9639404333166532
+        }
+      },
+      "searched_for": "Definition of betweenness centrality in network analysis.",
+      "marks": "a1bc16715544",
+      "first_answer": {
+        "retrieval": 1,
+        "reranked": 1
+      }
+    },
+    {
+      "group": "book",
+      "question": "Define eigenvector centrality?",
+      "scores": {
+        "retrieval": {
+          "hit@1": 1.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "mrr": 1.0,
+          "recall@5": 0.8,
+          "ndcg@5": 0.9072836011519267
+        },
+        "reranked": {
+          "hit@1": 1.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "mrr": 1.0,
+          "recall@5": 0.8,
+          "ndcg@5": 0.9072836011519267
+        }
+      },
+      "searched_for": "Definition of eigenvector centrality in network analysis.",
+      "marks": "0000ec83c765",
+      "first_answer": {
+        "retrieval": 1,
+        "reranked": 1
+      }
+    },
+    {
+      "group": "book",
+      "question": "What are recommended ways to avoid overfitting in decision trees?",
+      "scores": {
+        "retrieval": {
+          "hit@1": 1.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "mrr": 1.0,
+          "recall@5": 0.5714285714285714,
+          "ndcg@5": 0.5846607834833523
+        },
+        "reranked": {
+          "hit@1": 1.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "mrr": 1.0,
+          "recall@5": 0.7142857142857143,
+          "ndcg@5": 0.6469527254158582
+        }
+      },
+      "searched_for": "Recommended techniques to prevent overfitting in decision trees.",
+      "marks": "8e16c03b0d86",
+      "first_answer": {
+        "retrieval": 1,
+        "reranked": 1
+      }
+    },
+    {
+      "group": "book",
+      "question": "what is linear regression?",
+      "scores": {
+        "retrieval": {
+          "hit@1": 1.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "mrr": 1.0,
+          "recall@5": 0.75,
+          "ndcg@5": 0.8304853296300547
+        },
+        "reranked": {
+          "hit@1": 1.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "mrr": 1.0,
+          "recall@5": 0.5,
+          "ndcg@5": 0.7262287617954056
+        }
+      },
+      "searched_for": "Definition and explanation of linear regression in statistics.",
+      "marks": "9df53099d486",
+      "first_answer": {
+        "retrieval": 1,
+        "reranked": 1
+      }
+    },
+    {
+      "group": "book",
+      "question": "Define collaborative filtering?",
+      "scores": {
+        "retrieval": {
+          "hit@1": 0.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "mrr": 0.5,
+          "recall@5": 0.5,
+          "ndcg@5": 0.5468940720248816
+        },
+        "reranked": {
+          "hit@1": 0.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "mrr": 0.5,
+          "recall@5": 0.5,
+          "ndcg@5": 0.5826065381492406
+        }
+      },
+      "searched_for": "Definition of collaborative filtering in recommendation systems.",
+      "marks": "692b5747f825",
+      "first_answer": {
+        "retrieval": 2,
+        "reranked": 2
+      }
+    },
+    {
+      "group": "book",
+      "question": "Define logistic regression?",
+      "scores": {
+        "retrieval": {
+          "hit@1": 1.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "mrr": 1.0,
+          "recall@5": 1.0,
+          "ndcg@5": 1.0
+        },
+        "reranked": {
+          "hit@1": 1.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "mrr": 1.0,
+          "recall@5": 1.0,
+          "ndcg@5": 1.0
+        }
+      },
+      "searched_for": "Definition of logistic regression in statistical modeling.",
+      "marks": "a6697548f369",
+      "first_answer": {
+        "retrieval": 1,
+        "reranked": 1
+      }
+    },
+    {
+      "group": "book",
+      "question": "Why is the median better than the mean when there are outliers?",
+      "scores": {
+        "retrieval": {
+          "hit@1": 1.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "mrr": 1.0,
+          "recall@5": 1.0,
+          "ndcg@5": 0.944847956559586
+        },
+        "reranked": {
+          "hit@1": 1.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "mrr": 1.0,
+          "recall@5": 1.0,
+          "ndcg@5": 0.944847956559586
+        }
+      },
+      "searched_for": "Advantages of using the median over the mean in statistical analysis when dealing with outliers.",
+      "marks": "6d0d315245dd",
+      "first_answer": {
+        "retrieval": 1,
+        "reranked": 1
+      }
+    },
+    {
+      "group": "book",
+      "question": "If two things are strongly correlated, does that mean one causes the other?",
+      "scores": {
+        "retrieval": {
+          "hit@1": 1.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "mrr": 1.0,
+          "recall@5": 1.0,
+          "ndcg@5": 1.0
+        },
+        "reranked": {
+          "hit@1": 1.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "mrr": 1.0,
+          "recall@5": 1.0,
+          "ndcg@5": 0.9197207891481876
+        }
+      },
+      "searched_for": "Does a strong correlation between two variables imply a causal relationship between them?",
+      "marks": "20edb5afc629",
+      "first_answer": {
+        "retrieval": 1,
+        "reranked": 1
+      }
+    },
+    {
+      "group": "book",
+      "question": "What is Simpson's paradox?",
+      "scores": {
+        "retrieval": {
+          "hit@1": 1.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "mrr": 1.0,
+          "recall@5": 0.6666666666666666,
+          "ndcg@5": 0.8262346571285599
+        },
+        "reranked": {
+          "hit@1": 1.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "mrr": 1.0,
+          "recall@5": 0.6666666666666666,
+          "ndcg@5": 0.8262346571285599
+        }
+      },
+      "searched_for": "Definition and explanation of Simpson's paradox in statistics.",
+      "marks": "77fd3837d7d6",
+      "first_answer": {
+        "retrieval": 1,
+        "reranked": 1
+      }
+    },
+    {
+      "group": "book",
+      "question": "A test for a rare disease is 99% accurate and mine came back positive. Do I probably have it?",
+      "scores": {
+        "retrieval": {
+          "hit@1": 1.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "mrr": 1.0,
+          "recall@5": 0.75,
+          "ndcg@5": 0.8262346571285599
+        },
+        "reranked": {
+          "hit@1": 1.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "mrr": 1.0,
+          "recall@5": 0.75,
+          "ndcg@5": 0.8262346571285599
+        }
+      },
+      "searched_for": "Probability of having a rare disease with a 99% accurate test result that returned positive.",
+      "marks": "301804338cc8",
+      "first_answer": {
+        "retrieval": 1,
+        "reranked": 1
+      }
+    },
+    {
+      "group": "book",
+      "question": "What does the central limit theorem say?",
+      "scores": {
+        "retrieval": {
+          "hit@1": 0.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "mrr": 0.5,
+          "recall@5": 1.0,
+          "ndcg@5": 0.7037693318309864
+        },
+        "reranked": {
+          "hit@1": 0.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "mrr": 0.5,
+          "recall@5": 1.0,
+          "ndcg@5": 0.7037693318309864
+        }
+      },
+      "searched_for": "Explanation of the central limit theorem in statistics.",
+      "marks": "c0c77ea198d3",
+      "first_answer": {
+        "retrieval": 2,
+        "reranked": 2
+      }
+    },
+    {
+      "group": "book",
+      "question": "What is p-hacking and how do I avoid it?",
+      "scores": {
+        "retrieval": {
+          "hit@1": 1.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "mrr": 1.0,
+          "recall@5": 0.5,
+          "ndcg@5": 0.8262346571285599
+        },
+        "reranked": {
+          "hit@1": 1.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "mrr": 1.0,
+          "recall@5": 1.0,
+          "ndcg@5": 0.9639404333166532
+        }
+      },
+      "searched_for": "Definition of p-hacking and strategies to avoid p-hacking in research.",
+      "marks": "84635134152e",
+      "first_answer": {
+        "retrieval": 1,
+        "reranked": 1
+      }
+    },
+    {
+      "group": "book",
+      "question": "How can I tell if one ad really got more clicks than another or it was just luck?",
+      "scores": {
+        "retrieval": {
+          "hit@1": 0.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "mrr": 0.5,
+          "recall@5": 1.0,
+          "ndcg@5": 0.6934264036172708
+        },
+        "reranked": {
+          "hit@1": 1.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "mrr": 1.0,
+          "recall@5": 1.0,
+          "ndcg@5": 0.9197207891481876
+        }
+      },
+      "searched_for": "Methods to determine if one advertisement received more clicks than another due to effectiveness or chance.",
+      "marks": "55cef3bbd375",
+      "first_answer": {
+        "retrieval": 2,
+        "reranked": 1
+      }
+    },
+    {
+      "group": "book",
+      "question": "What's the difference between batch and stochastic gradient descent?",
+      "scores": {
+        "retrieval": {
+          "hit@1": 0.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "mrr": 0.5,
+          "recall@5": 1.0,
+          "ndcg@5": 0.8213137146137828
+        },
+        "reranked": {
+          "hit@1": 1.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "mrr": 1.0,
+          "recall@5": 1.0,
+          "ndcg@5": 1.0
+        }
+      },
+      "searched_for": "Difference between batch gradient descent and stochastic gradient descent in machine learning.",
+      "marks": "2defebb49737",
+      "first_answer": {
+        "retrieval": 2,
+        "reranked": 1
+      }
+    },
+    {
+      "group": "book",
+      "question": "How should I pick the step size for gradient descent?",
+      "scores": {
+        "retrieval": {
+          "hit@1": 0.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "mrr": 0.5,
+          "recall@5": 1.0,
+          "ndcg@5": 0.68349402851663
+        },
+        "reranked": {
+          "hit@1": 1.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "mrr": 1.0,
+          "recall@5": 1.0,
+          "ndcg@5": 1.0
+        }
+      },
+      "searched_for": "Methods for selecting step size in gradient descent optimization.",
+      "marks": "1052ea7ebe5f",
+      "first_answer": {
+        "retrieval": 2,
+        "reranked": 1
+      }
+    },
+    {
+      "group": "book",
+      "question": "Why isn't accuracy a good way to judge a model?",
+      "scores": {
+        "retrieval": {
+          "hit@1": 1.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "mrr": 1.0,
+          "recall@5": 1.0,
+          "ndcg@5": 0.9072836011519267
+        },
+        "reranked": {
+          "hit@1": 1.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "mrr": 1.0,
+          "recall@5": 1.0,
+          "ndcg@5": 0.7958830702855284
+        }
+      },
+      "searched_for": "Reasons why accuracy is not an effective metric for evaluating machine learning models.",
+      "marks": "4e40c2f04d40",
+      "first_answer": {
+        "retrieval": 1,
+        "reranked": 1
+      }
+    },
+    {
+      "group": "book",
+      "question": "My model does badly even on the training data. Will collecting more data fix it?",
+      "scores": {
+        "retrieval": {
+          "hit@1": 0.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "mrr": 0.5,
+          "recall@5": 1.0,
+          "ndcg@5": 0.804532155482531
+        },
+        "reranked": {
+          "hit@1": 0.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "mrr": 0.5,
+          "recall@5": 1.0,
+          "ndcg@5": 0.8213137146137828
+        }
+      },
+      "searched_for": "Impact of collecting more data on model performance in machine learning, particularly when the model underperforms on training data.",
+      "marks": "ca65197eabef",
+      "first_answer": {
+        "retrieval": 2,
+        "reranked": 2
+      }
+    },
+    {
+      "group": "book",
+      "question": "Why does k-nearest neighbors get worse when there are lots of features?",
+      "scores": {
+        "retrieval": {
+          "hit@1": 1.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "mrr": 1.0,
+          "recall@5": 1.0,
+          "ndcg@5": 1.0
+        },
+        "reranked": {
+          "hit@1": 1.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "mrr": 1.0,
+          "recall@5": 1.0,
+          "ndcg@5": 1.0
+        }
+      },
+      "searched_for": "Impact of high-dimensional feature space on k-nearest neighbors algorithm performance.",
+      "marks": "71bf306f1a33",
+      "first_answer": {
+        "retrieval": 1,
+        "reranked": 1
+      }
+    },
+    {
+      "group": "book",
+      "question": "What if a word never appears in the spam training messages? How does Naive Bayes handle that?",
+      "scores": {
+        "retrieval": {
+          "hit@1": 1.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "mrr": 1.0,
+          "recall@5": 0.5,
+          "ndcg@5": 0.8262346571285599
+        },
+        "reranked": {
+          "hit@1": 1.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "mrr": 1.0,
+          "recall@5": 0.5,
+          "ndcg@5": 0.8262346571285599
+        }
+      },
+      "searched_for": "How does Naive Bayes algorithm handle words that do not appear in spam training messages?",
+      "marks": "b0151d953e81",
+      "first_answer": {
+        "retrieval": 1,
+        "reranked": 1
+      }
+    },
+    {
+      "group": "book",
+      "question": "What does an R-squared of 0 tell me about my model?",
+      "scores": {
+        "retrieval": {
+          "hit@1": 1.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "mrr": 1.0,
+          "recall@5": 1.0,
+          "ndcg@5": 1.0
+        },
+        "reranked": {
+          "hit@1": 1.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "mrr": 1.0,
+          "recall@5": 1.0,
+          "ndcg@5": 1.0
+        }
+      },
+      "searched_for": "Interpretation of an R-squared value of 0 in statistical modeling.",
+      "marks": "a379011549b2",
+      "first_answer": {
+        "retrieval": 1,
+        "reranked": 1
+      }
+    },
+    {
+      "group": "book",
+      "question": "Ridge vs lasso: what's the difference?",
+      "scores": {
+        "retrieval": {
+          "hit@1": 0.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "mrr": 0.5,
+          "recall@5": 1.0,
+          "ndcg@5": 0.68349402851663
+        },
+        "reranked": {
+          "hit@1": 1.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "mrr": 1.0,
+          "recall@5": 1.0,
+          "ndcg@5": 0.9515234565959557
+        }
+      },
+      "searched_for": "Difference between ridge regression and lasso regression.",
+      "marks": "63ce8bde5c2e",
+      "first_answer": {
+        "retrieval": 2,
+        "reranked": 1
+      }
+    },
+    {
+      "group": "book",
+      "question": "Can a single perceptron do XOR? If not, what do I need?",
+      "scores": {
+        "retrieval": {
+          "hit@1": 0.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "mrr": 0.5,
+          "recall@5": 1.0,
+          "ndcg@5": 0.7967075809905066
+        },
+        "reranked": {
+          "hit@1": 0.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "mrr": 0.5,
+          "recall@5": 1.0,
+          "ndcg@5": 0.7967075809905066
+        }
+      },
+      "searched_for": "Can a single perceptron solve the XOR problem, and what additional components are required for XOR functionality in neural networks?",
+      "marks": "4dbde264cd84",
+      "first_answer": {
+        "retrieval": 2,
+        "reranked": 2
+      }
+    },
+    {
+      "group": "book",
+      "question": "How does backpropagation train a network?",
+      "scores": {
+        "retrieval": {
+          "hit@1": 1.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "mrr": 1.0,
+          "recall@5": 0.3333333333333333,
+          "ndcg@5": 0.8262346571285599
+        },
+        "reranked": {
+          "hit@1": 1.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "mrr": 1.0,
+          "recall@5": 0.3333333333333333,
+          "ndcg@5": 0.8262346571285599
+        }
+      },
+      "searched_for": "Mechanism of backpropagation in training neural networks.",
+      "marks": "88ec5e21fceb",
+      "first_answer": {
+        "retrieval": 1,
+        "reranked": 1
+      }
+    },
+    {
+      "group": "book",
+      "question": "How do I choose the number of clusters for k-means?",
+      "scores": {
+        "retrieval": {
+          "hit@1": 0.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "mrr": 0.5,
+          "recall@5": 1.0,
+          "ndcg@5": 0.6309297535714574
+        },
+        "reranked": {
+          "hit@1": 0.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "mrr": 0.5,
+          "recall@5": 1.0,
+          "ndcg@5": 0.6309297535714574
+        }
+      },
+      "searched_for": "Methods for selecting the optimal number of clusters in k-means clustering.",
+      "marks": "e54a3e939ce0",
+      "first_answer": {
+        "retrieval": 2,
+        "reranked": 2
+      }
+    },
+    {
+      "group": "book",
+      "question": "How does PageRank decide who is important?",
+      "scores": {
+        "retrieval": {
+          "hit@1": 1.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "mrr": 1.0,
+          "recall@5": 1.0,
+          "ndcg@5": 1.0
+        },
+        "reranked": {
+          "hit@1": 1.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "mrr": 1.0,
+          "recall@5": 1.0,
+          "ndcg@5": 1.0
+        }
+      },
+      "searched_for": "Mechanism of PageRank algorithm in determining the importance of web pages.",
+      "marks": "641daddea92d",
+      "first_answer": {
+        "retrieval": 1,
+        "reranked": 1
+      }
+    },
+    {
+      "group": "book",
+      "question": "What's the difference between an INNER JOIN and a LEFT JOIN?",
+      "scores": {
+        "retrieval": {
+          "hit@1": 1.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "mrr": 1.0,
+          "recall@5": 1.0,
+          "ndcg@5": 1.0
+        },
+        "reranked": {
+          "hit@1": 1.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "mrr": 1.0,
+          "recall@5": 1.0,
+          "ndcg@5": 0.9639404333166532
+        }
+      },
+      "searched_for": "Difference between INNER JOIN and LEFT JOIN in SQL.",
+      "marks": "c5f45e1930d8",
+      "first_answer": {
+        "retrieval": 1,
+        "reranked": 1
+      }
+    },
+    {
+      "group": "book",
+      "question": "How do indexes make a database faster?",
+      "scores": {
+        "retrieval": {
+          "hit@1": 0.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "mrr": 0.5,
+          "recall@5": 1.0,
+          "ndcg@5": 0.6309297535714574
+        },
+        "reranked": {
+          "hit@1": 0.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "mrr": 0.5,
+          "recall@5": 1.0,
+          "ndcg@5": 0.6309297535714574
+        }
+      },
+      "searched_for": "Impact of indexes on database performance and speed.",
+      "marks": "557219b73aa1",
+      "first_answer": {
+        "retrieval": 2,
+        "reranked": 2
+      }
+    },
+    {
+      "group": "book",
+      "question": "What are the steps of MapReduce?",
+      "scores": {
+        "retrieval": {
+          "hit@1": 1.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "mrr": 1.0,
+          "recall@5": 0.75,
+          "ndcg@5": 0.8228827683267327
+        },
+        "reranked": {
+          "hit@1": 1.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "mrr": 1.0,
+          "recall@5": 0.75,
+          "ndcg@5": 0.8466910790763054
+        }
+      },
+      "searched_for": "Steps involved in the MapReduce programming model.",
+      "marks": "5eb9166c5caf",
+      "first_answer": {
+        "retrieval": 1,
+        "reranked": 1
+      }
+    },
+    {
+      "group": "book",
+      "question": "how can i loop over a million numbers in python without running out of memory",
+      "scores": {
+        "retrieval": {
+          "hit@1": 1.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "mrr": 1.0,
+          "recall@5": 1.0,
+          "ndcg@5": 1.0
+        },
+        "reranked": {
+          "hit@1": 1.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "mrr": 1.0,
+          "recall@5": 1.0,
+          "ndcg@5": 1.0
+        }
+      },
+      "searched_for": "Methods to loop over a million numbers in Python without exceeding memory limits.",
+      "marks": "08603bcdfd92",
+      "first_answer": {
+        "retrieval": 1,
+        "reranked": 1
+      }
+    },
+    {
+      "group": "book",
+      "question": "whats the easiest way to count words in python",
+      "scores": {
+        "retrieval": {
+          "hit@1": 1.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "mrr": 1.0,
+          "recall@5": 0.4,
+          "ndcg@5": 0.5317398689291577
+        },
+        "reranked": {
+          "hit@1": 1.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "mrr": 1.0,
+          "recall@5": 0.6,
+          "ndcg@5": 0.7012869951253082
+        }
+      },
+      "searched_for": "Easiest methods to count words in Python programming.",
+      "marks": "268f5e61f7e6",
+      "first_answer": {
+        "retrieval": 1,
+        "reranked": 1
+      }
+    },
+    {
+      "group": "book",
+      "question": "Which version of Python does the book use, and why?",
+      "scores": {
+        "retrieval": {
+          "hit@1": 1.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "mrr": 1.0,
+          "recall@5": 0.5,
+          "ndcg@5": 0.8262346571285599
+        },
+        "reranked": {
+          "hit@1": 1.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "mrr": 1.0,
+          "recall@5": 0.5,
+          "ndcg@5": 0.8262346571285599
+        }
+      },
+      "searched_for": "Version of Python used in the book and the rationale behind its selection.",
+      "marks": "5391e6bbb6b8",
+      "first_answer": {
+        "retrieval": 1,
+        "reranked": 1
+      }
+    },
+    {
+      "group": "book",
+      "question": "Does the y-axis of a bar chart have to start at 0?",
+      "scores": {
+        "retrieval": {
+          "hit@1": 1.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "mrr": 1.0,
+          "recall@5": 1.0,
+          "ndcg@5": 1.0
+        },
+        "reranked": {
+          "hit@1": 1.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "mrr": 1.0,
+          "recall@5": 1.0,
+          "ndcg@5": 1.0
+        }
+      },
+      "searched_for": "Does the y-axis of a bar chart need to begin at zero?",
+      "marks": "6de9131febad",
+      "first_answer": {
+        "retrieval": 1,
+        "reranked": 1
+      }
+    },
+    {
+      "group": "book",
+      "question": "My columns are in different units, like height in inches and weight in pounds. Does that matter for finding similar people?",
+      "scores": {
+        "retrieval": {
+          "hit@1": 1.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "mrr": 1.0,
+          "recall@5": 0.5,
+          "ndcg@5": 0.7262287617954056
+        },
+        "reranked": {
+          "hit@1": 1.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "mrr": 1.0,
+          "recall@5": 0.75,
+          "ndcg@5": 0.8304853296300547
+        }
+      },
+      "searched_for": "Impact of using different units, such as height in inches and weight in pounds, on finding similar individuals in data analysis.",
+      "marks": "2342b946ef3a",
+      "first_answer": {
+        "retrieval": 1,
+        "reranked": 1
+      }
+    },
+    {
+      "group": "book",
+      "question": "Which libraries should I use instead of writing everything from scratch?",
+      "scores": {
+        "retrieval": {
+          "hit@1": 0.0,
+          "hit@3": 0.0,
+          "hit@5": 1.0,
+          "mrr": 0.25,
+          "recall@5": 0.8,
+          "ndcg@5": 0.529498746184302
+        },
+        "reranked": {
+          "hit@1": 0.0,
+          "hit@3": 0.0,
+          "hit@5": 1.0,
+          "mrr": 0.25,
+          "recall@5": 0.8,
+          "ndcg@5": 0.529498746184302
+        }
+      },
+      "searched_for": "Recommended libraries for software development to avoid writing code from scratch.",
+      "marks": "89841c86fcbf",
+      "first_answer": {
+        "retrieval": 4,
+        "reranked": 4
+      }
+    },
+    {
+      "group": "follow_up",
+      "question": "Can you show me the code for it?",
+      "scores": {
+        "retrieval": {
+          "hit@1": 0.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "mrr": 0.5,
+          "recall@5": 0.3333333333333333,
+          "ndcg@5": 0.35098520806348704
+        },
+        "reranked": {
+          "hit@1": 1.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "mrr": 1.0,
+          "recall@5": 0.3333333333333333,
+          "ndcg@5": 0.5562983930884396
+        }
+      },
+      "searched_for": "Code examples for implementing gradient descent algorithm.",
+      "marks": "6730351013a1",
+      "first_answer": {
+        "retrieval": 2,
+        "reranked": 1
+      }
+    },
+    {
+      "group": "follow_up",
+      "question": "How do I decide how many to use?",
+      "scores": {
+        "retrieval": {
+          "hit@1": 0.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "mrr": 0.5,
+          "recall@5": 1.0,
+          "ndcg@5": 0.6309297535714574
+        },
+        "reranked": {
+          "hit@1": 0.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "mrr": 0.5,
+          "recall@5": 1.0,
+          "ndcg@5": 0.6309297535714574
+        }
+      },
+      "searched_for": "Methods for selecting the optimal number of clusters in k-means clustering.",
+      "marks": "e54a3e939ce0",
+      "first_answer": {
+        "retrieval": 2,
+        "reranked": 2
+      }
+    },
+    {
+      "group": "follow_up",
+      "question": "When is it worth using?",
+      "scores": {
+        "retrieval": {
+          "hit@1": 1.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "mrr": 1.0,
+          "recall@5": 0.6,
+          "ndcg@5": 0.8401851084845681
+        },
+        "reranked": {
+          "hit@1": 1.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "mrr": 1.0,
+          "recall@5": 0.6,
+          "ndcg@5": 0.8401851084845681
+        }
+      },
+      "searched_for": "Situations and conditions under which principal component analysis is beneficial for data analysis.",
+      "marks": "a0c1e0fcbf3c",
+      "first_answer": {
+        "retrieval": 1,
+        "reranked": 1
+      }
+    },
+    {
+      "group": "follow_up",
+      "question": "How do I check if my model has that problem?",
+      "scores": {
+        "retrieval": {
+          "hit@1": 0.0,
+          "hit@3": 0.0,
+          "hit@5": 1.0,
+          "mrr": 0.2,
+          "recall@5": 1.0,
+          "ndcg@5": 0.4382444959756785
+        },
+        "reranked": {
+          "hit@1": 0.0,
+          "hit@3": 0.0,
+          "hit@5": 1.0,
+          "mrr": 0.2,
+          "recall@5": 1.0,
+          "ndcg@5": 0.4573369727327457
+        }
+      },
+      "searched_for": "Methods to check for overfitting in machine learning models.",
+      "marks": "28c68bd25d32",
+      "first_answer": {
+        "retrieval": 5,
+        "reranked": 5
+      }
+    },
+    {
+      "group": "follow_up",
+      "question": "Why does it use logs?",
+      "scores": {
+        "retrieval": {
+          "hit@1": 0.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "mrr": 0.5,
+          "recall@5": 0.5,
+          "ndcg@5": 0.52129602861432
+        },
+        "reranked": {
+          "hit@1": 1.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "mrr": 1.0,
+          "recall@5": 0.5,
+          "ndcg@5": 0.8262346571285599
+        }
+      },
+      "searched_for": "Reasons for using logarithms in Naive Bayes spam filter algorithms.",
+      "marks": "ecef10b8b85b",
+      "first_answer": {
+        "retrieval": 2,
+        "reranked": 1
+      }
+    },
+    {
+      "group": "follow_up",
+      "question": "What are the downsides?",
+      "scores": {
+        "retrieval": {
+          "hit@1": 1.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "mrr": 1.0,
+          "recall@5": 0.5,
+          "ndcg@5": 0.7424693355471289
+        },
+        "reranked": {
+          "hit@1": 1.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "mrr": 1.0,
+          "recall@5": 0.5,
+          "ndcg@5": 0.7424693355471289
+        }
+      },
+      "searched_for": "Downsides and limitations of decision trees in machine learning.",
+      "marks": "3232877f0d65",
+      "first_answer": {
+        "retrieval": 1,
+        "reranked": 1
+      }
+    },
+    {
+      "group": "follow_up",
+      "question": "Why wouldn't that work for a site like Amazon?",
+      "scores": {
+        "retrieval": {
+          "hit@1": 1.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "mrr": 1.0,
+          "recall@5": 1.0,
+          "ndcg@5": 0.9639404333166532
+        },
+        "reranked": {
+          "hit@1": 1.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "mrr": 1.0,
+          "recall@5": 1.0,
+          "ndcg@5": 0.9639404333166532
+        }
+      },
+      "searched_for": "Challenges of user-based collaborative filtering for e-commerce platforms like Amazon.",
+      "marks": "f70b69781fdb",
+      "first_answer": {
+        "retrieval": 1,
+        "reranked": 1
+      }
+    },
+    {
+      "group": "follow_up",
+      "question": "Is it practical on a really big network?",
+      "scores": {
+        "retrieval": {
+          "hit@1": 1.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "mrr": 1.0,
+          "recall@5": 1.0,
+          "ndcg@5": 0.9327783893101107
+        },
+        "reranked": {
+          "hit@1": 1.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "mrr": 1.0,
+          "recall@5": 1.0,
+          "ndcg@5": 0.9327783893101107
+        }
+      },
+      "searched_for": "Practicality of betweenness centrality in large-scale networks.",
+      "marks": "4fcef939e17d",
+      "first_answer": {
+        "retrieval": 1,
+        "reranked": 1
+      }
+    },
+    {
+      "group": "follow_up_typed",
+      "question": "Can you show me the code for it?",
+      "scores": {
+        "retrieval": {
+          "hit@1": 0.0,
+          "hit@3": 0.0,
+          "hit@5": 0.0,
+          "mrr": 0.0,
+          "recall@5": 0.0,
+          "ndcg@5": 0.0
+        },
+        "reranked": {
+          "hit@1": 0.0,
+          "hit@3": 0.0,
+          "hit@5": 0.0,
+          "mrr": 0.0,
+          "recall@5": 0.0,
+          "ndcg@5": 0.0
+        }
+      },
+      "searched_for": "Code example for implementation in programming.",
+      "marks": "6730351013a1",
+      "first_answer": {
+        "retrieval": null,
+        "reranked": null
+      }
+    },
+    {
+      "group": "follow_up_typed",
+      "question": "How do I decide how many to use?",
+      "scores": {
+        "retrieval": {
+          "hit@1": 0.0,
+          "hit@3": 0.0,
+          "hit@5": 0.0,
+          "mrr": 0.0,
+          "recall@5": 0.0,
+          "ndcg@5": 0.0
+        },
+        "reranked": {
+          "hit@1": 0.0,
+          "hit@3": 0.0,
+          "hit@5": 0.0,
+          "mrr": 0.0,
+          "recall@5": 0.0,
+          "ndcg@5": 0.0
+        }
+      },
+      "searched_for": "Guidelines for determining the appropriate quantity to use in various contexts.",
+      "marks": "e54a3e939ce0",
+      "first_answer": {
+        "retrieval": 10,
+        "reranked": 12
+      }
+    },
+    {
+      "group": "follow_up_typed",
+      "question": "When is it worth using?",
+      "scores": {
+        "retrieval": {
+          "hit@1": 0.0,
+          "hit@3": 0.0,
+          "hit@5": 0.0,
+          "mrr": 0.0,
+          "recall@5": 0.2,
+          "ndcg@5": 0.08585952344510916
+        },
+        "reranked": {
+          "hit@1": 0.0,
+          "hit@3": 0.0,
+          "hit@5": 0.0,
+          "mrr": 0.0,
+          "recall@5": 0.2,
+          "ndcg@5": 0.08585952344510916
+        }
+      },
+      "searched_for": "Situations in which using a specific method or tool is beneficial.",
+      "marks": "a0c1e0fcbf3c",
+      "first_answer": {
+        "retrieval": null,
+        "reranked": null
+      }
+    },
+    {
+      "group": "follow_up_typed",
+      "question": "How do I check if my model has that problem?",
+      "scores": {
+        "retrieval": {
+          "hit@1": 0.0,
+          "hit@3": 0.0,
+          "hit@5": 0.0,
+          "mrr": 0.0,
+          "recall@5": 0.0,
+          "ndcg@5": 0.0
+        },
+        "reranked": {
+          "hit@1": 0.0,
+          "hit@3": 0.0,
+          "hit@5": 0.0,
+          "mrr": 0.0,
+          "recall@5": 0.0,
+          "ndcg@5": 0.0
+        }
+      },
+      "searched_for": "Methods to check for model issues or problems in machine learning.",
+      "marks": "28c68bd25d32",
+      "first_answer": {
+        "retrieval": null,
+        "reranked": null
+      }
+    },
+    {
+      "group": "follow_up_typed",
+      "question": "Why does it use logs?",
+      "scores": {
+        "retrieval": {
+          "hit@1": 0.0,
+          "hit@3": 0.0,
+          "hit@5": 0.0,
+          "mrr": 0.0,
+          "recall@5": 0.0,
+          "ndcg@5": 0.0
+        },
+        "reranked": {
+          "hit@1": 0.0,
+          "hit@3": 0.0,
+          "hit@5": 0.0,
+          "mrr": 0.0,
+          "recall@5": 0.0,
+          "ndcg@5": 0.0
+        }
+      },
+      "searched_for": "Purpose of using logarithms in mathematical applications.",
+      "marks": "ecef10b8b85b",
+      "first_answer": {
+        "retrieval": null,
+        "reranked": null
+      }
+    },
+    {
+      "group": "follow_up_typed",
+      "question": "What are the downsides?",
+      "scores": {
+        "retrieval": {
+          "hit@1": 0.0,
+          "hit@3": 0.0,
+          "hit@5": 0.0,
+          "mrr": 0.0,
+          "recall@5": 0.0,
+          "ndcg@5": 0.0
+        },
+        "reranked": {
+          "hit@1": 0.0,
+          "hit@3": 0.0,
+          "hit@5": 0.0,
+          "mrr": 0.0,
+          "recall@5": 0.0,
+          "ndcg@5": 0.0
+        }
+      },
+      "searched_for": "Identify the downsides associated with the topic.",
+      "marks": "3232877f0d65",
+      "first_answer": {
+        "retrieval": 8,
+        "reranked": 8
+      }
+    },
+    {
+      "group": "follow_up_typed",
+      "question": "Why wouldn't that work for a site like Amazon?",
+      "scores": {
+        "retrieval": {
+          "hit@1": 0.0,
+          "hit@3": 0.0,
+          "hit@5": 0.0,
+          "mrr": 0.0,
+          "recall@5": 0.0,
+          "ndcg@5": 0.0
+        },
+        "reranked": {
+          "hit@1": 0.0,
+          "hit@3": 0.0,
+          "hit@5": 0.0,
+          "mrr": 0.0,
+          "recall@5": 0.0,
+          "ndcg@5": 0.0
+        }
+      },
+      "searched_for": "Reasons why a specific strategy would not be effective for an e-commerce platform like Amazon.",
+      "marks": "f70b69781fdb",
+      "first_answer": {
+        "retrieval": null,
+        "reranked": null
+      }
+    },
+    {
+      "group": "follow_up_typed",
+      "question": "Is it practical on a really big network?",
+      "scores": {
+        "retrieval": {
+          "hit@1": 0.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "mrr": 0.5,
+          "recall@5": 0.5,
+          "ndcg@5": 0.52129602861432
+        },
+        "reranked": {
+          "hit@1": 1.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "mrr": 1.0,
+          "recall@5": 0.5,
+          "ndcg@5": 0.8262346571285599
+        }
+      },
+      "searched_for": "Practicality of network management on large-scale networks.",
+      "marks": "4fcef939e17d",
+      "first_answer": {
+        "retrieval": 2,
+        "reranked": 1
+      }
+    }
+  ]
+}

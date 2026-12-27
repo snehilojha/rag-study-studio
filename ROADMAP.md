@@ -73,7 +73,8 @@ harness on, and it avoids changing the corpus and the code at the same time.
   question first and saves the rewrites so reruns match. On the 20 questions the
   rewrite costs a little (reranked hit@1 0.80 to 0.75, MRR 0.875 to 0.829) and
   adds about 1.3 seconds per question. Follow-up questions, its main job, are
-  in the larger question set, but haven't been run with the rewrite yet
+  in the larger question set: rewritten as typed, 1 of 8 finds a full answer in the
+  top 5, because the rewrite can't know what "it" is
 - The frontend shows what went wrong and offers to try again, the book map survives a
   refresh, and the Q&A chat keeps your question while it waits. Each lesson is
   requested once instead of up to four times
@@ -113,6 +114,8 @@ whether keywords appear in the chunk. This stage builds the rest.
 
 **First finding (2026-12-27):** scored by marked passages, the reranker makes the
 order worse. It moves the first full answer up for 3 of 48 questions and down for 16.
+**Fixed 2026-12-28:** it reads chunks in pieces and counts search's score too, so a
+full answer comes first for 41 of 48 questions, up from 27.
 
 | # | Item |
 |---|---|

@@ -282,14 +282,15 @@ def collect_config(args, by_passages: bool) -> dict:
     """Snapshot everything that would invalidate a comparison."""
     from config import settings
 
-    reranker_model = None
+    reranker = {"reranker_model": None}
     if args.rerank:
-        from services.reranker import RERANKER_MODEL
-        reranker_model = RERANKER_MODEL
+        from services.reranker import PIECE_TOKENS, RERANKER_MODEL, SEARCH_WEIGHT
+        reranker = {"reranker_model": RERANKER_MODEL, "reranker_piece_tokens": PIECE_TOKENS,
+                    "reranker_search_weight": SEARCH_WEIGHT}
 
     cfg = {
         "embedding_model": settings.EMBEDDING_MODEL,
-        "reranker_model": reranker_model,
+        **reranker,
         "chunk_size": settings.CHUNK_SIZE,
         "chunk_overlap": settings.CHUNK_OVERLAP,
         "top_k": args.top_k,
@@ -339,7 +340,7 @@ def collect_config(args, by_passages: bool) -> dict:
 BLOCKING_KEYS = (
     "embedding_model", "chunk_size", "chunk_overlap",
     "top_k", "book_id_filter", "scoring", "min_share", "match_threshold", "min_root_len",
-    "device", "reranker_model", "retrieve_k","prefetch_per_leg", "query_prefix",
+    "device", "reranker_model", "reranker_piece_tokens", "reranker_search_weight", "retrieve_k","prefetch_per_leg", "query_prefix",
     "search_mode", "keyword_model", "fusion", "rewrite",
 )
 
