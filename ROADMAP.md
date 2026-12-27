@@ -22,6 +22,7 @@ change to the code made either of them better or worse.
 | 2 | Build the full evaluation harness | Next |
 | 3 | Parallel ingestion | After that, if it turns out to be needed |
 | Feature | Study across all your books at once | Planned, not scheduled yet |
+| Feature | Follow-up questions in the Q&A chat | Planned, not scheduled yet |
 | Later | A live corpus: Federal Register, then arXiv | Deferred, not cancelled |
 
 The corpus stays the book through stages 1 to 3. It is an easier test than
@@ -164,6 +165,36 @@ What's missing:
 
 **Done when** a question can be asked across all books, each citation names its
 book, and the harness shows whether adding books helped.
+
+---
+
+## Feature: follow-up questions in the Q&A chat
+
+The Q&A tab looks like a chat but has no memory: the screen keeps earlier
+messages, but only the new question is sent. A follow-up fails today:
+
+```
+1st question : What is gradient descent?
+follow-up    : Can you show me the code for it?
+rewritten to : Code examples for implementation in programming.
+chunks kept  : pages 15, 15, 36, 14, 37   (the Preface, about typing conventions)
+```
+
+The plan:
+
+- The frontend sends the last few questions and answers (about 3) with each new
+  question
+- The rewrite step gets them, so "the code for it" becomes "Python code for
+  gradient descent". The answer step may get them too, so replies follow on
+- **The rewrite runs only when there is something to resolve**: earlier messages
+  or a topic. A first question with neither is searched as written. The evaluation
+  found the rewrite costs a little on standalone questions (reranked hit@1 0.80 to
+  0.75) and adds about 1.3 seconds, so skipping it there loses nothing
+- Follow-up pairs go into the question set (Stage 2.1), so the harness can measure
+  whether the rewrite with history finds the right passage
+
+**Done when** a follow-up finds the same passage the full question would, and a
+standalone question scores the same as the plain evaluation run.
 
 ---
 
