@@ -65,7 +65,7 @@ python eval/evaluate.py --search dense
 python eval/evaluate.py --fusion rrf
 python eval/evaluate.py --rewrite
 python eval/evaluate.py --output eval/results/baseline.json
-python eval/evaluate.py --compare eval/results/2026-12-27-passages.json
+python eval/evaluate.py --compare eval/results/2026-12-28-pieces.json
 python eval/evaluate.py --questions eval/questions.json
 python -m unittest discover tests
 ```

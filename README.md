@@ -6,14 +6,22 @@ A retrieval-augmented QA system with a measurement harness attached to it.
 > fixed one at a time, each checked against a saved baseline. A full evaluation
 > harness is being built. The plan is in [ROADMAP.md](ROADMAP.md).
 
+![The idea map with chapter 18, Neural Networks, picked: blue lines run from ideas in chapters 4, 8 and 16 to the ideas in chapter 18 that use them](docs/screenshots/idea-map-chapter.png)
+
+*Pick a chapter and the idea map shows which earlier ideas it needs, with their pages.*
+
+| A lesson written from the book | An answer with page numbers |
+|---|---|
+| ![A lesson on using gradient descent, with a list of connected topics beside it](docs/screenshots/lesson.png) | ![The question "How does gradient descent minimize a function?" and its answer, which cites pages 94 and 99](docs/screenshots/qa.png) |
+
 ---
 
 ## What exists today
 
 A full-stack application that ingests a PDF book, indexes it into a hybrid
 vector store, and answers questions against it with cited page numbers, plus a
-retrieval evaluation harness that scores the pipeline against a hand-annotated
-question set.
+retrieval evaluation harness that scores the pipeline against a set of questions
+with the passages that answer them marked.
 
 ### Stack
 
@@ -52,6 +60,10 @@ with an LLM query-rewriting step ahead of retrieval. Hybrid search runs a
 meaning search and a keyword search and merges the two lists with DBSF: each
 list's scores are scaled to the same range and added.
 
+The reranker reads each chunk in overlapping pieces of 256 tokens and keeps the best
+piece's score, then adds search's score with equal weight. The model still gets the
+whole chunks. Lessons use the same reranker.
+
 Citations are built from the chunks, not written by the model. The model sees
 the 5 chunks numbered [1] to [5], with no page numbers, cites them by number and
 copies one sentence from each as a quote. The code then fills in each citation
@@ -67,6 +79,8 @@ paragraphs, lists and code blocks. HTML and images in them are never rendered.
 The book page shows how the book's ideas build on each other across chapters. Pick
 an idea to see what it builds on and where it's used, or a chapter to see which
 earlier ideas it relies on. Each link has the page and the sentence it comes from.
+
+![The whole idea map for Data Science from Scratch: dots for ideas across 25 chapters, joined by lines, with the ideas that come back most listed beside it](docs/screenshots/idea-map.png)
 
 One model reads the whole book once, chapter by chapter. Each call gets the ideas
 found so far and the next chapter, and returns the new ideas and what they rely on.
@@ -119,8 +133,8 @@ Frontend pages: Home (library + upload), BookMap (idea map + list of lessons), S
 ## The evaluation harness
 
 `eval/evaluate.py` is the part of this repo the roadmap is organised around. It
-scores retrieval only (never generation, never an LLM call), so it runs even
-when the generation path is broken.
+scores retrieval only, never the written answer, and calls an LLM only with
+`--rewrite`, so it runs even when the generation path is broken.
 
 Two variants are measured on every run:
 
@@ -151,7 +165,8 @@ python eval/evaluate.py --search dense
 python eval/evaluate.py --fusion rrf
 python eval/evaluate.py --rewrite
 python eval/evaluate.py --output eval/results/baseline.json
-python eval/evaluate.py --compare eval/results/2026-12-27-passages.json
+python eval/evaluate.py --compare eval/results/2026-12-28-pieces.json
+python -m unittest discover tests      # the scoring and the reranker, in a second
 ```
 
 Requires Qdrant reachable at `QDRANT_URL` and at least one book with
@@ -335,8 +350,8 @@ frontend/src/    React app
 
 ## What's next
 
-1. **Fix what's already here** (in progress): search, citations and caching, with
-   an evaluation run after each search fix.
+1. **Fix what's already here** (mostly done): search, citations, caching and the
+   frontend are fixed. Smaller items are left, like the token counts above.
 2. **Build the evaluation harness** (in progress): search is scored by marked passages.
    Still to come: cost and speed, answer scoring checked against human labels,
    automated runs.
