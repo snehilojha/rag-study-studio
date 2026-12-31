@@ -84,6 +84,9 @@ harness on, and it avoids changing the corpus and the code at the same time.
   builds on and where it's used, or a chapter to see what it needs from earlier ones.
   One model reads the book once, in the background, with its own model settings
 - The list of lessons shows printed page numbers, as citations do
+- Lessons are written from their topic's own text, not from a search for its title.
+  Before, 36 of the 147 lessons used none of their own text, and 115 were written
+  mostly from other topics. A topic of under 30 words is shown as it is
 
 ### The idea map, next
 

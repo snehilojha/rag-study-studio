@@ -1,4 +1,4 @@
-"""RAG service — retrieval from Qdrant + LLM generation for study content."""
+"""Study content — written by the LLM from the topic's own text in the book."""
 
 import json
 import logging
@@ -14,11 +14,17 @@ from prompts.theory import THEORY_SYSTEM, theory_user
 from prompts.practical import PRACTICAL_SYSTEM, practical_user
 from prompts.connections import CONNECTIONS_SYSTEM, connections_user
 from services.reranker import rerank
+from services.sections import section_text
 
 logger = logging.getLogger(__name__)
 
-# Number of chunks to retrieve per topic query
+# Number of chunks to search for when a topic's own text can't be read
 TOP_K = 6
+
+# A topic with fewer words than this has nothing to explain ("Continue reading in
+# Chapter 15!"), and the LLM fills the space by making things up. Its own words are
+# shown instead.
+MIN_LESSON_WORDS = 30
 
 
 # ---------------------------------------------------------------------------
@@ -28,6 +34,29 @@ TOP_K = 6
 def _cache_key(content_type: str, book_id: int, topic_id: int) -> str:
     """Build a deterministic cache key for a topic's generated content."""
     return f"{content_type}:book_{book_id}:topic_{topic_id}"
+
+
+def _topic_context(topic: Topic, book_id: int) -> list[str]:
+    """What a lesson is written from: the topic's own text, from its heading to the next one.
+
+    Searching the book for the title instead mixes in other topics, and several
+    topics can share a title. It is only the fallback.
+    """
+    try:
+        text = section_text(topic.chapter.book.file_path, topic.title, topic.start_page)
+    except Exception:
+        logger.exception("Could not read topic %d from its PDF", topic.id)
+        text = ""
+    if text:
+        return [text]
+    logger.warning("No text of its own for topic %d (%s), searching the book instead.", topic.id, topic.title)
+    return _retrieve_chunks(topic, book_id)
+
+
+def _too_short(topic: Topic, context: list[str]) -> str:
+    """The topic's words without its title, if there are too few for a lesson, else ""."""
+    body = " ".join(" ".join(context).split()).removeprefix(" ".join(topic.title.split())).strip()
+    return body if len(body.split()) < MIN_LESSON_WORDS else ""
 
 
 def _retrieve_chunks(topic: Topic, book_id: int) -> list[str]:
@@ -61,7 +90,7 @@ def get_theory(topic_id: int, session: Session) -> dict:
     """
     Retrieve theory content for a topic.
 
-    Flow: cache check → Qdrant retrieval → LLM generation → cache store.
+    Flow: cache check → the topic's text → LLM generation → cache store.
 
     Args:
         topic_id: DB id of the topic.
@@ -77,7 +106,9 @@ def get_theory(topic_id: int, session: Session) -> dict:
         logger.info("Cache hit: %s", key)
         return json.loads(cached)
 
-    chunks = _retrieve_chunks(topic, book_id)
+    chunks = _topic_context(topic, book_id)
+    if short := _too_short(topic, chunks):
+        return {"explanation": short, "key_points": [], "definitions": []}
 
     llm = get_llm_client()
     raw = llm.generate(
@@ -100,7 +131,7 @@ def get_practical(topic_id: int, session: Session) -> dict:
     """
     Retrieve practical content for a topic.
 
-    Flow: cache check → Qdrant retrieval → LLM generation → cache store.
+    Flow: cache check → the topic's text → LLM generation → cache store.
 
     Args:
         topic_id: DB id of the topic.
@@ -116,7 +147,9 @@ def get_practical(topic_id: int, session: Session) -> dict:
         logger.info("Cache hit: %s", key)
         return json.loads(cached)
 
-    chunks = _retrieve_chunks(topic, book_id)
+    chunks = _topic_context(topic, book_id)
+    if short := _too_short(topic, chunks):
+        return {"overview": short, "examples": [], "tips": []}
 
     llm = get_llm_client()
     raw = llm.generate(

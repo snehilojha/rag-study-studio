@@ -62,7 +62,11 @@ list's scores are scaled to the same range and added.
 
 The reranker reads each chunk in overlapping pieces of 256 tokens and keeps the best
 piece's score, then adds search's score with equal weight. The model still gets the
-whole chunks. Lessons use the same reranker.
+whole chunks.
+
+Lessons don't search. Each one is written from its topic's own text in the PDF, from
+its heading to the next one, and a topic of under 30 words is shown as it is. Only if
+that text can't be read does the app search for the topic's title instead.
 
 Citations are built from the chunks, not written by the model. The model sees
 the 5 chunks numbered [1] to [5], with no page numbers, cites them by number and
@@ -332,7 +336,7 @@ MAP_MAX_TOKENS=24000        # per chapter, and thinking counts towards it
 ```
 backend/
   routers/       FastAPI route handlers
-  services/      chunker, embedder, vector_store, reranker, qa, ingest, rag, idea_map
+  services/      chunker, embedder, vector_store, reranker, sections, qa, ingest, rag, idea_map
   llm_providers/ anthropic, openai, openrouter, ollama behind one interface
   prompts/       per-feature prompt templates
   models.py      SQLModel tables
